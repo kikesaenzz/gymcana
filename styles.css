@@ -18,7 +18,6 @@
     --radius: 28px;
     --radius-lg: 36px;
     --radius-sm: 16px;
-    --font-display: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
     --font-body: var(--font-ui);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -37,7 +36,6 @@
     --btn-shadow-hover: 0 8px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     --btn-pad-y: 0.85rem;
     --btn-pad-x: 1.5rem;
-    --btn-font: 0.9rem;
 
     /* Paneles, modales y pop-ups */
     --panel-border: rgba(255, 255, 255, 0.16);
@@ -375,8 +373,6 @@ body:hover #mouse-glow {
 }
 
 .btn-logout {
-    width: 34px;
-    height: 34px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -559,27 +555,6 @@ body:hover #mouse-glow {
     box-shadow: 0 0 8px rgba(242, 164, 186, 0.5);
 }
 
-/* Al mantener el dedo sobre los dots: se agrandan y permiten deslizar rápido */
-.carousel-dots.scrubbing {
-    gap: 9px;
-    padding: 1rem 0;
-}
-
-.carousel-dots.scrubbing .carousel-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.45);
-    transition: all 0.15s ease;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-}
-
-.carousel-dots.scrubbing .carousel-dot.active {
-    width: 44px;
-    background: var(--accent);
-    box-shadow: 0 0 16px rgba(242, 164, 186, 0.7);
-}
-
 /* --- STATUS BADGES --- */
 .status-badge {
     display: inline-flex;
@@ -632,15 +607,10 @@ body:hover #mouse-glow {
 }
 
 .btn-avatar {
-    width: 34px;
-    height: 34px;
     border-radius: 50%;
     background: linear-gradient(135deg, rgba(242, 164, 186, 0.55), rgba(150, 165, 235, 0.45));
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: var(--white);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -656,8 +626,6 @@ body:hover #mouse-glow {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 50%;
-    width: 34px;
-    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -940,9 +908,6 @@ body:hover #mouse-glow {
 
 .complete-view-btns .btn-secondary {
     width: 100%;
-    font-size: 0.97rem;
-    font-weight: 600;
-    padding: 1rem 1.5rem;
 }
 
 .complete-view-btns .btn-secondary.active {
@@ -956,18 +921,12 @@ body:hover #mouse-glow {
         flex-direction: row;
         max-width: 640px;
     }
-    .complete-view-btns .btn-secondary {
-        padding: 0.95rem 0.5rem;
-        font-size: 0.87rem;
-    }
     .complete-actions {
         flex-direction: row;
         max-width: 640px;
         margin-top: 0.9rem;
     }
     .complete-actions .btn-secondary {
-        padding: 0.95rem 0.5rem;
-        font-size: 0.87rem;
         flex: 1;
         min-width: 0;
     }
@@ -1165,11 +1124,7 @@ body:hover #mouse-glow {
     justify-content: center;
     gap: 0.6rem;
     width: 100%;
-    padding: 0.9rem 1rem;
     border-radius: 50px;
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1186,8 +1141,6 @@ body:hover #mouse-glow {
 .modal-btn-cancel {
     background: transparent;
     color: rgba(255, 255, 255, 0.45);
-    font-size: 0.85rem;
-    padding: 0.6rem;
     border: none;
 }
 
@@ -1382,13 +1335,10 @@ iframe[src*="vercel.com"] {
     position: absolute;
     top: 1rem;
     right: 1rem;
-    width: 40px;
-    height: 40px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.1);
     color: var(--white);
-    font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
 }
@@ -1536,8 +1486,6 @@ body::before {
    BOTÓN DE CLASIFICACIÓN (cabecera)
    ============================================================ */
 .btn-trophy {
-    width: 34px;
-    height: 34px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1545,9 +1493,7 @@ body::before {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.95rem;
     line-height: 1;
-    padding: 0;
     cursor: pointer;
     transition: all 0.2s ease;
     flex-shrink: 0;
@@ -1703,13 +1649,10 @@ body::before {
 }
 
 .pager-btn {
-    width: 36px;
-    height: 36px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: var(--white);
-    font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1797,7 +1740,6 @@ body::before {
 .confirm-actions .btn-secondary {
     width: 100%;
     max-width: none;
-    padding: 0.85rem 1.5rem;
     margin: 0;
 }
 
@@ -2211,7 +2153,6 @@ body::before {
 /* Táctil: botones grandes y sin resplandor de ratón */
 @media (pointer: coarse) {
     #mouse-glow { display: none; }
-    .pager-btn { width: 44px; height: 44px; }
     .dl-view { width: 32px; height: 32px; }
 }
 
@@ -2233,7 +2174,6 @@ body::before {
     }
     .carousel-header-right { gap: 0.5rem; }
     .carousel-progress { gap: 0.45rem; }
-    .btn-trophy, .btn-logout { width: 32px; height: 32px; }
     .carousel-track { padding: 1rem; gap: 0.75rem; }
     .carousel-card { padding: 1.5rem 1.1rem; }
     .welcome-card { padding: 2.2rem 1.4rem 1.8rem; }
@@ -2536,8 +2476,6 @@ body::before {
 
 .profile-actions .btn-secondary {
     width: 100%;
-    font-size: 0.88rem;
-    padding: 0.78rem 1rem;
 }
 
 .profile-photos-title {
@@ -2583,14 +2521,12 @@ body::before {
     align-items: center;
     gap: 0.5rem;
     font: inherit;
-    font-size: 0.8rem;
     color: var(--white);
     /* Píldora oscura y translúcida: el texto (rosa y blanco) se lee
        bien aunque detrás haya luces claras o un panel oscuro */
     background: rgba(24, 17, 38, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 999px;
-    padding: 0.5rem 1rem;
     cursor: pointer;
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
@@ -2982,7 +2918,6 @@ body::before {
 @media (max-width: 539px) {
     .complete-content { padding-top: calc(2rem + var(--safe-top)); }
     .complete-view-btns { gap: 0.6rem; margin-top: 1.1rem; }
-    .complete-view-btns .btn-secondary { padding: 0.9rem 1rem; font-size: 0.92rem; }
     .complete-actions { margin-top: 1rem; gap: 0.6rem; }
     .complete-actions-row { gap: 0.6rem; }
 }
@@ -3015,11 +2950,7 @@ body::before {
     width: calc(100% - 3rem);
     max-width: 40rem;
     margin: 0.4rem auto 0.6rem;
-    padding: 0.8rem 1.1rem;
     border-radius: 999px;
-    font-family: var(--font-body);
-    font-size: 0.88rem;
-    font-weight: 600;
     text-align: center;
     line-height: 1.3;
     color: #ffe4ec;
@@ -3086,7 +3017,6 @@ body::before {
 .btn-logout,
 .btn-back,
 .lightbox-close {
-    font-family: var(--font-body);
     color: var(--btn-text);
     background: var(--btn-bg);
     border: 1px solid var(--btn-border);
@@ -3101,10 +3031,6 @@ body::before {
 
 .btn-primary {
     width: 100%;
-    padding: var(--btn-pad-y) var(--btn-pad-x);
-    font-size: var(--btn-font);
-    font-weight: 600;
-    letter-spacing: 0.02em;
 }
 .btn-primary:not(:disabled):hover {
     background: var(--btn-bg-hover);
@@ -3131,9 +3057,6 @@ body::before {
     justify-content: center;
     gap: 0.5rem;
     width: auto;
-    padding: var(--btn-pad-y) var(--btn-pad-x);
-    font-size: var(--btn-font);
-    font-weight: 500;
 }
 .btn-secondary:not(:disabled):hover {
     background: var(--btn-bg-hover);
@@ -3145,11 +3068,6 @@ body::before {
 }
 .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.modal-btn {
-    padding: 0.85rem 1.1rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-}
 .modal-btn:hover {
     background: var(--btn-bg-hover);
     border-color: var(--btn-border-hover);
@@ -3178,7 +3096,6 @@ body::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
     line-height: 1;
 }
 .pager-btn:hover:not(:disabled) {
@@ -3239,7 +3156,6 @@ body::before {
     display: block;
     width: 100%;
     margin-top: 10px;
-    padding: 0.7rem 1rem;
     font: 600 0.82rem/1 var(--font-body);
     color: var(--white);
     background: rgba(242, 164, 186, 0.16);
@@ -3349,12 +3265,10 @@ body::before {
     --radius-sm: 12px;
     --btn-pad-y: 0.65rem;
     --btn-pad-x: 1.1rem;
-    --btn-font: 0.86rem;
 }
 
 .btn-primary,
 .btn-secondary,
-.modal-btn { min-height: 40px; }
 
 /* Bienvenida */
 .welcome-content { padding: calc(1rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom)); }
@@ -3367,7 +3281,7 @@ body::before {
 .welcome-form input { padding: 0.65rem 1rem; font-size: 1rem; }
 .welcome-hint { padding: 0.45rem 0.8rem; margin-top: 0.7rem; border-radius: 14px; }
 
-.btn-summary { width: fit-content; max-width: calc(100% - 2rem); min-height: 40px; margin: 0.3rem auto; padding: 0.5rem 1.1rem; font-size: 0.84rem; }
+.btn-summary {  max-width: calc(100% - 2rem);  margin: 0.3rem auto;   }
 
 /* Detalle del reto */
 .detail-header { padding: calc(0.6rem + var(--safe-top)) 1rem 0.2rem; }
@@ -3397,7 +3311,6 @@ body::before {
 .complete-actions-row { gap: 0.5rem; }
 .complete-actions { margin-top: 0.5rem; }
 .complete-view-btns .btn-secondary,
-.complete-actions .btn-secondary { padding: 0.6rem 0.8rem; font-size: 0.84rem; }
 .complete-mine-wrap,
 .party-gallery-wrap { margin-top: 1rem; }
 .party-gallery-title { font-size: 1.1rem; }
@@ -3416,7 +3329,6 @@ body::before {
 .profile-name { font-size: 1.1rem; }
 .profile-bar { margin-bottom: 0.7rem; }
 .profile-actions { gap: 0.4rem; margin-bottom: 0.8rem; }
-.profile-actions .btn-secondary { padding: 0.55rem 1rem; font-size: 0.84rem; }
 .profile-photos-title { margin-bottom: 0.4rem; }
 .profile-photos { gap: 6px; }
 /* El aviso de "sin fotos" ocupa la fila, no una sola columna */
@@ -3425,11 +3337,9 @@ body::before {
 .confirm-text { margin-bottom: 0.9rem; }
 .confirm-actions { gap: 0.5rem; }
 .confirm-actions .btn-primary,
-.confirm-actions .btn-secondary { padding: 0.6rem 1.1rem; }
 .done-card { padding: 1.2rem 1.6rem; }
 .modal-content { max-width: 300px; padding: 1.1rem; gap: 0.5rem; }
 .modal-title { font-size: 1rem; margin-bottom: 0.25rem; }
-.modal-btn { padding: 0.6rem 1rem; }
 .dl-panel { padding: 1rem; }
 .dl-title { font-size: 1.1rem; }
 .dl-sub { margin: 0.2rem 0 0.6rem; }
@@ -3452,7 +3362,7 @@ body::before {
     .complete-view-btns,
     .complete-actions { max-width: 660px; }
     .complete-view-btns .btn-secondary,
-    .complete-actions .btn-secondary { flex-wrap: nowrap; white-space: nowrap; padding: 0.6rem 0.5rem; font-size: 0.82rem; }
+    .complete-actions .btn-secondary { flex-wrap: nowrap; white-space: nowrap;   }
 }
 
 .upload-text { color: rgba(255, 255, 255, 0.95); }
@@ -3496,7 +3406,9 @@ body::before {
     box-shadow: var(--glass-lift);
 }
 .carousel-user { min-width: 0; padding-right: 1rem; }
-.carousel-user:hover { background: var(--glass-strong); }
+.carousel-user { transition: transform 0.35s var(--spring); }
+.carousel-user:hover { background: var(--glass-hover); transform: translateY(-1px); }
+.carousel-user:active { transform: scale(0.97); }
 .carousel-header-right { padding-left: 0.95rem; }
 .carousel-avatar { width: 36px; height: 36px; color: var(--ink); box-shadow: none; }
 .carousel-username { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--ink); text-shadow: none; }
@@ -3532,15 +3444,17 @@ body::before {
     border: var(--glass-edge);
     border-radius: 32px;
     box-shadow: var(--glass-lift);
-    opacity: 0.72;
-    filter: none;
-    transform: scale(0.92);
-    transition: transform 0.35s var(--ease), opacity 0.35s ease;
-}
-.carousel-card.centered {
     opacity: 1;
-    transform: none;
+    filter: none;
+    transform: scale(0.9);
+    transition: transform 0.55s var(--spring);
 }
+.carousel-card.centered { transform: none; }
+/* La foto se asienta dentro del marco cuando su tarjeta llega al centro */
+.carousel-card-photo > img { transform: scale(1.16); transition: transform 0.8s var(--glide); }
+.carousel-card-photo > .carousel-card-emoji { transform: scale(0.82) rotate(-8deg); transition: transform 0.6s var(--spring); }
+.carousel-card.centered .carousel-card-photo > img,
+.carousel-card.centered .carousel-card-photo > .carousel-card-emoji { transform: none; }
 .carousel-card:active:not(.locked) { transform: scale(0.98); }
 .carousel-card::before,
 .screen.active .carousel-card.current::after { content: none; }
@@ -3558,8 +3472,8 @@ body::before {
 .carousel-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carousel-card-emoji,
 .carousel-card.completed .carousel-card-emoji { margin: 0; font-size: calc(var(--card-w) * 0.34); line-height: 1; opacity: 1; }
-.carousel-card.locked .carousel-card-photo { background: #ece4e6; }
-.carousel-card.locked .carousel-card-emoji { filter: grayscale(1); opacity: 0.45; }
+/* Pendiente se distingue por el candado, no por quitarle el color */
+.carousel-card.locked .carousel-card-emoji { filter: none; opacity: 1; }
 
 .carousel-card-status { top: 0.6rem; left: 0.6rem; }
 .carousel-card-number { top: 0.75rem; right: 0.7rem; font-size: 0.75rem; font-weight: 600; color: var(--ink); }
@@ -3581,8 +3495,9 @@ body::before {
     margin-bottom: auto;
 }
 .carousel-dots { padding: 0.8rem 1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
-.carousel-dot { background: rgba(29, 26, 34, 0.28); }
+.carousel-dot { background: rgba(29, 26, 34, 0.28); transition: width 0.45s var(--spring), border-radius 0.3s, background-color 0.3s; }
 .carousel-dot.active { background: var(--ink); box-shadow: none; }
+/* Al pasar el ratón o arrastrar la barra no cambia de color ni de tamaño */
 .carousel-arrow {
     width: 42px;
     height: 42px;
@@ -3596,9 +3511,10 @@ body::before {
     color: var(--ink);
     box-shadow: var(--glass-lift);
     cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.2s ease;
+    transition: transform 0.35s var(--spring), opacity 0.2s ease;
 }
-.carousel-arrow:hover { transform: scale(1.07); }
+.carousel-arrow:hover { background: var(--glass-hover); transform: scale(1.08); }
+.carousel-arrow:active { transform: scale(0.92); }
 .carousel-arrow:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
 .carousel-arrow:disabled { opacity: 0.35; pointer-events: none; }
 
@@ -3607,7 +3523,7 @@ body::before {
     .carousel-arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .carousel-card { transition: none; }
+    .carousel-card, .carousel-card-photo > * { transition: none !important; }
 }
 
 /* ============================================================
@@ -3638,7 +3554,7 @@ body::before {
 .party-gallery-wrap, .complete-mine-wrap { padding: 1rem; }
 .complete-gallery { max-width: none; }
 .modal-backdrop, .dl-backdrop, .leaderboard-overlay, .profile-overlay, .confirm-overlay {
-    background: rgba(40, 28, 48, 0.28);
+    background: rgba(250, 243, 247, 0.42);
 }
 
 /* Textos */
@@ -3650,13 +3566,23 @@ body::before {
 .lb-prog, .lb-pos, .profile-meta, .dl-sub, .dl-progress, .confirm-text, .done-sub,
 .pager-info, .upload-hint, .upload-icon, .gallery-filter label { color: var(--ink-soft); text-shadow: none; }
 .welcome-subtitle, .stat-value, .complete-icon, .lb-title svg, .party-gallery-title svg { color: var(--tint); text-shadow: none; }
-/* La tipografía de la pareja queda para los títulos grandes; la interfaz usa la del sistema */
-.carousel-card-title, .detail-title, .lb-title, .profile-name, .dl-title, .confirm-title,
-.modal-title, .party-gallery-title, .profile-photos-title, .upload-text, .stat-value {
-    font-family: var(--font-body);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+/* Titulares con la letra de la pareja; el resto, con la de la interfaz */
+.welcome-title, .complete-title, .carousel-card-title, .detail-title, .lb-title, .profile-name,
+.dl-title, .confirm-title, .modal-title, .done-title, .party-gallery-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.12;
 }
+.carousel-card-title { font-size: 1.45rem; }
+.detail-title, .lb-title, .profile-name, .dl-title, .confirm-title, .party-gallery-title { font-size: 1.5rem; }
+.modal-title { font-size: 1.3rem; }
+.welcome-subtitle, .complete-thanks { font-family: var(--font-body); font-style: normal; }
+.welcome-subtitle { font-size: 0.98rem; font-weight: 600; }
+.stat-value, .upload-text, .profile-photos-title { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.01em; }
+.stat-label { letter-spacing: 0; text-transform: none; font-size: 0.8rem; }
+.carousel-card-desc { font-size: 0.92rem; }
+.btn-avatar, .profile-avatar, .carousel-avatar, .person-dd-avatar { font-family: var(--font-body); font-weight: 700; }
 .lb-pos.pos-1 { color: #8a6100; }
 .lb-pos.pos-2 { color: #5b6470; }
 .lb-pos.pos-3 { color: #96502a; }
@@ -3669,7 +3595,7 @@ body::before {
 .welcome-hint { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* Botones */
-.btn-primary { min-height: 46px; color: #fff; background: var(--tint); border-color: transparent; box-shadow: none; }
+.btn-primary {  color: #fff; background: var(--tint); border-color: transparent; box-shadow: none; }
 .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--tint) 87%, #000); border-color: transparent; }
 .btn-primary:disabled { color: #655e6d; background: var(--fill); border-color: transparent; opacity: 1; }
 .btn-secondary, .modal-btn, .pager-btn, .lb-jump, .lb-jump.is-here,
@@ -3695,11 +3621,10 @@ body::before {
     box-shadow: var(--glass-lift);
 }
 .complete-view-btns .btn-secondary:hover, .complete-actions .btn-secondary:hover,
-#btn-sample-photo:hover, .btn-back:hover, .btn-summary:hover { background: var(--glass-strong); }
+#btn-sample-photo:hover, .btn-back:hover, .btn-summary:hover { background: var(--glass-hover); }
 .complete-view-btns .btn-secondary.active { color: #fff; background: var(--tint); border-color: transparent; }
 .btn-summary svg { color: var(--tint); }
 .btn-avatar, .profile-avatar, .person-dd-avatar { color: var(--ink); background: linear-gradient(135deg, var(--accent), #d9d4f3); border-color: rgba(255, 255, 255, 0.8); }
-.btn-back, .detail-actions button { width: 40px; height: 40px; }
 
 /* Detalle */
 .tip-tag { font-size: 0.78rem; color: var(--tint); background: color-mix(in srgb, var(--accent) 24%, #fff); border: 0; }
@@ -3726,6 +3651,91 @@ body::before {
 .person-dd-item.active .person-dd-count { color: var(--ink); }
 .person-dd-item:hover, .person-dd-count { background: var(--fill); }
 .toast, .toast.success { color: var(--ink); font-weight: 500; border: var(--glass-edge); border-radius: 999px; background: var(--glass-strong); box-shadow: 0 12px 36px rgba(35, 20, 45, 0.26); }
+
+/* Mismo formato para todos los botones con texto... */
+.btn-primary, .btn-secondary, .btn-summary, .modal-btn, .lb-jump, .person-dd-btn {
+    min-height: var(--btn-h);
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    font: var(--btn-font);
+    letter-spacing: 0;
+    text-transform: none;
+    transition: transform 0.35s var(--spring), background-color 0.2s ease;
+}
+.complete-actions { width: 100%; gap: 0.5rem; margin-top: 0.9rem; }
+.complete-view-btns, .complete-actions-row { gap: 0.5rem; margin: 0; }
+.complete-view-btns .btn-secondary, .complete-actions .btn-secondary { margin: 0; padding: 0 0.8rem; white-space: nowrap; }
+@media (min-width: 540px) { .complete-actions { max-width: 660px; } }
+/* ...y para los redondos de icono */
+.btn-back, .btn-trophy, .btn-logout, .btn-avatar, .lightbox-close, .pager-btn {
+    font: 600 1.1rem/1 var(--font-ui);
+    width: var(--btn-h-sm);
+    height: var(--btn-h-sm);
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    transition: transform 0.35s var(--spring), background-color 0.2s ease;
+}
+.btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .modal-btn:hover { transform: translateY(-1px); }
+.btn-back:hover, .btn-trophy:hover, .btn-logout:hover, .btn-avatar:hover, .lightbox-close:hover { transform: scale(1.07); }
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled), .modal-btn:active,
+.btn-back:active, .btn-trophy:active, .btn-logout:active, .btn-avatar:active, .lightbox-close:active { transform: scale(0.95); }
+
+/* ── Movimiento ── */
+/* Abrir un reto avanza hacia dentro; volver, hacia atrás */
+.screen { transform: scale(0.95); transition: opacity 0.3s ease, transform 0.5s var(--glide), visibility 0s linear 0.3s; }
+#screen-detail { transform: translateX(70px); }
+#screen-complete { transform: translateY(50px); }
+.screen.active, #screen-detail.active, #screen-complete.active { transform: none; transition: opacity 0.3s ease, transform 0.5s var(--glide), visibility 0s; }
+.screen.active .detail-challenge-card { animation: rise 0.5s var(--glide) 0.06s backwards; }
+.screen.active .upload-area { animation: rise 0.5s var(--glide) 0.13s backwards; }
+.screen.active .btn-submit { animation: rise 0.5s var(--glide) 0.2s backwards; }
+.screen.active .detail-emoji { animation: emojiPop 0.6s var(--spring) 0.15s backwards; }
+@keyframes emojiPop { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } }
+
+/* Paneles: el fondo se funde y la hoja sube con un leve rebote.
+   allow-discrete permite animar también el cierre (display) */
+.leaderboard-overlay, .profile-overlay, .dl-overlay, .confirm-overlay, #photo-source-modal {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, display 0.22s allow-discrete;
+}
+.leaderboard-overlay.active, .profile-overlay.active, .dl-overlay.active, .confirm-overlay.active, #photo-source-modal.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+.leaderboard-overlay.active .leaderboard-panel, .leaderboard-panel, .profile-panel, .dl-panel, .confirm-card, .modal-content {
+    animation: none;
+    transform: translateY(30px) scale(0.94);
+    transition: transform 0.22s ease;
+}
+.leaderboard-overlay.active .leaderboard-panel, .profile-overlay.active .profile-panel, .dl-overlay.active .dl-panel,
+.confirm-overlay.active .confirm-card, #photo-source-modal.active .modal-content {
+    transform: none;
+    transition: transform 0.5s var(--spring);
+}
+@starting-style {
+    .leaderboard-overlay.active, .profile-overlay.active, .dl-overlay.active, .confirm-overlay.active, #photo-source-modal.active { opacity: 0; }
+    .leaderboard-overlay.active .leaderboard-panel, .profile-overlay.active .profile-panel, .dl-overlay.active .dl-panel,
+    .confirm-overlay.active .confirm-card, #photo-source-modal.active .modal-content { transform: translateY(46px) scale(0.92); }
+}
+.profile-overlay.active .profile-actions > *, .confirm-overlay.active .confirm-actions > *,
+#photo-source-modal.active .modal-btn { animation: rise 0.45s var(--glide) 0.1s backwards; }
+.profile-overlay.active .profile-actions > :nth-child(2), .confirm-overlay.active .confirm-actions > :nth-child(2), #photo-source-modal.active .modal-btn-gallery { animation-delay: 0.15s; }
+.profile-overlay.active .profile-actions > :nth-child(3), #photo-source-modal.active .modal-btn-cancel { animation-delay: 0.2s; }
+.complete-mine-wrap:not([hidden]), .party-gallery-wrap:not([hidden]) { animation: rise 0.5s var(--glide); }
+
+@media (hover: hover) {
+    .party-photo img, .gallery-item img { transition: opacity 0.45s ease, transform 0.6s var(--glide); }
+    .party-photo:hover img, .gallery-item:hover img { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .screen, .screen *, .leaderboard-overlay *, .profile-overlay *, .dl-overlay *, .confirm-overlay *, #photo-source-modal * {
+        animation: none !important;
+        transition: none !important;
+    }
+    .screen { transform: none !important; }
+}
 
 /* El visor de fotos sigue oscuro para que destaque la imagen */
 .photo-lightbox { background: rgba(18, 13, 22, 0.78); }

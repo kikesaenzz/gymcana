@@ -12,10 +12,13 @@
     --danger: #b3261e;
     --success: #1d6b3a;
 
-    /* Fuente del sistema en Apple; Inter en el resto */
-    --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    /* Dos voces en todas las páginas: Bodoni para titulares (cada pareja puede
+       cambiarla en su boda) y Figtree para leer y manejar la interfaz */
+    --font-display: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+    --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
     --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.58));
+    --glass-hover: linear-gradient(150deg, #fff, rgba(255, 255, 255, 0.82));
     --glass-strong: rgba(250, 248, 251, 0.84);
     --glass-filter: blur(26px) saturate(180%);
     --glass-edge: 1px solid rgba(255, 255, 255, 0.75);
@@ -28,4 +31,15 @@
     --r-lg: 28px;
     --r-md: 18px;
     --r-sm: 12px;
+
+    /* Un solo formato de botón: normal, pequeño e icono redondo */
+    --btn-h: 46px;
+    --btn-h-sm: 38px;
+    --btn-font: 600 0.92rem/1 var(--font-ui);
+
+    /* Movimiento: entrar con un leve rebote, salir rápido */
+    --spring: cubic-bezier(0.3, 1.35, 0.45, 1);
+    --glide: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }

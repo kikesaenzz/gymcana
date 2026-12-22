@@ -10,7 +10,7 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── styles.css        # Estilos (tema oscuro, efecto glass, fondo con ruido)
 ├── app.js            # Lógica: retos, cámara/galería, subida, galería y registro
 ├── demo.js           # Boda de ejemplo: datos ficticios, sin servidor
-├── demo-fotos/       # Imágenes de ejemplo y portada para compartir
+├── demo-fotos/       # Fotos de ejemplo (Unsplash, ver CREDITOS.md) y portada para compartir
 ├── config.js         # Configuración de Cloudinary (cloud name y upload preset)
 ├── anillos.png       # Favicon e imagen de los anillos en la bienvenida
 ├── invitados.html    # Página privada: lista de invitados + descarga Excel (CSV)

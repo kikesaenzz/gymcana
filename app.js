@@ -798,8 +798,17 @@
         // El dedo manda: si toca durante una animación, se interrumpe
         track.addEventListener('touchstart', stopCarouselMotion, { passive: true });
 
-        $('#carousel-prev').addEventListener('click', () => stepCarousel(-1));
-        $('#carousel-next').addEventListener('click', () => stepCarousel(1));
+        // La flecha pulsada da un empujón en su dirección
+        const pressArrow = (e, dir) => {
+            stepCarousel(dir);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            e.currentTarget.querySelector('svg').animate(
+                [{ transform: 'none' }, { transform: `translateX(${dir * 7}px)` }, { transform: 'none' }],
+                { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            );
+        };
+        $('#carousel-prev').addEventListener('click', (e) => pressArrow(e, -1));
+        $('#carousel-next').addEventListener('click', (e) => pressArrow(e, 1));
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
             if (!document.querySelector('#screen-challenges.active')) return;
@@ -842,8 +851,8 @@
         track.addEventListener('pointerup', endDrag);
         track.addEventListener('pointercancel', endDrag);
 
-        // Dots inferiores: mantener el dedo los agranda y deslizar
-        // sobre ellos salta rápidamente de tarjeta en tarjeta
+        // Dots inferiores: pulsar o deslizar sobre ellos salta
+        // rápidamente de tarjeta en tarjeta
         const dotsBar = $('#carousel-dots');
         let scrubbing = false;
         let scrubIdx = -1;
@@ -863,13 +872,11 @@
             if (!scrubbing) return;
             scrubbing = false;
             scrubIdx = -1;
-            dotsBar.classList.remove('scrubbing');
         };
 
         dotsBar.addEventListener('pointerdown', (e) => {
             scrubbing = true;
             scrubIdx = nearestDot(e.clientX);
-            dotsBar.classList.add('scrubbing');
             if (dotsBar.setPointerCapture) { try { dotsBar.setPointerCapture(e.pointerId); } catch (_) {} }
             if (scrubIdx >= 0) goToCard(scrubIdx);
             e.preventDefault();
