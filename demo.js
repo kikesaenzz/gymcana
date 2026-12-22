@@ -7,18 +7,39 @@
 window.GincanaDemo = (function () {
     'use strict';
 
+    const VERSION = '2'; // súbela al cambiar los retos o sus fotos
     const VISITOR_NAME = 'Invitado de prueba';
     const VISITOR_START = 3; // retos ya hechos al entrar, para ver ambos estados
-    const TOTAL = 14;
 
     // Invitados ficticios y cuántos retos lleva cada uno
     const GUESTS = [
-        ['Paula (ejemplo)', 14], ['Andrés (ejemplo)', 12], ['Marta (ejemplo)', 10],
-        ['Tío Julián (ejemplo)', 8], ['Carmen (ejemplo)', 6], ['Hugo (ejemplo)', 4],
+        ['Paula (ejemplo)', 12], ['Andrés (ejemplo)', 11], ['Marta (ejemplo)', 9],
+        ['Tío Julián (ejemplo)', 7], ['Carmen (ejemplo)', 6], ['Hugo (ejemplo)', 4],
         ['Abuela Pilar (ejemplo)', 2]
     ];
 
+    // Retos propios de la demo: cada uno es un momento de la boda que se
+    // reconoce en su foto (los de las bodas reales están en app.js y /admin)
+    const CHALLENGES = [
+        ['💐', 'El ramo', 'Una foto del ramo de la novia.', ['Acércate para que se vean las flores', 'Mejor con luz natural']],
+        ['⛪', 'La ceremonia', 'Una foto del lugar de la ceremonia.', ['Llega un poco antes', 'Busca el pasillo de frente']],
+        ['💍', 'Los anillos', 'Una foto de los anillos.', ['Pide a los novios que junten las manos', 'Enfoca de cerca']],
+        ['🎉', '¡Vivan los novios!', 'Una foto de los invitados celebrando.', ['Ten la cámara lista a la salida', 'El confeti dura un segundo']],
+        ['💑', 'Los novios', 'Una foto de la pareja.', ['Pilla un momento natural', 'Busca un buen fondo']],
+        ['🕯️', 'La mesa', 'Una foto de la decoración de las mesas.', ['Antes de que se siente la gente', 'Flores, velas y copas']],
+        ['🥂', 'Un brindis', 'Una foto de un brindis.', ['Espera al brindis oficial', 'Brinda con las copas llenas']],
+        ['🍽️', 'La comida', 'Una foto de la comida.', ['Saca la foto antes de probar', 'El bufé siempre queda bien']],
+        ['🎂', 'La tarta', 'Una foto de la tarta.', ['Ve antes de que la corten', 'Que se vea entera']],
+        ['💃', 'Bailando', 'Una foto en la pista de baile.', ['Saca la foto en plena canción', 'Que se vea el movimiento']],
+        ['🎧', 'El DJ', 'Una foto del momento del DJ.', ['Acércate a la mesa de mezclas', 'Espera entre canciones']],
+        ['✨', 'Luces de la noche', 'Una foto de la fiesta iluminada.', ['Usa el modo nocturno del móvil', 'Busca las guirnaldas']]
+    ].map(([emoji, title, description, tips], i) => ({
+        id: i + 1, emoji, title, description, tips, filename: `Reto_${String(i + 1).padStart(2, '0')}`
+    }));
+    const TOTAL = CHALLENGES.length;
+
     const CONFIG = {
+        challenges: CHALLENGES,
         names: 'Lucía y Marcos (demo)',
         welcomeMessage: 'Boda de ejemplo de Lucía y Marcos'
     };
@@ -98,6 +119,7 @@ window.GincanaDemo = (function () {
     }
 
     return {
+        VERSION,
         VISITOR_NAME,
         fetch: demoFetch,
         upload,
