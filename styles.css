@@ -8,7 +8,6 @@
     --text-dark: #1a1a2e;
     --text-medium: #3a3a4a;
     --text-light: #7a7a8a;
-    --accent: #f2a4ba;
     --accent-soft: rgba(242, 164, 186, 0.2);
     --white: #ffffff;
     --glass-bg: rgba(20, 15, 30, 0.45);
@@ -20,7 +19,7 @@
     --radius-lg: 36px;
     --radius-sm: 16px;
     --font-display: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
-    --font-body: 'DM Sans', -apple-system, sans-serif;
+    --font-body: var(--font-ui);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -3461,12 +3460,12 @@ body::before {
 .upload-icon { color: rgba(255, 255, 255, 0.8); }
 
 /* ============================================================
-   CARRUSEL — cada reto es una Polaroid
-   Papel opaco (sin backdrop-filter): se lee sobre cualquier fondo
-   y se desliza con más soltura
+   CARRUSEL — tarjetas de cristal con la foto como protagonista
+   Sin backdrop-filter en las tarjetas: el fondo ya está desenfocado
+   y así el deslizamiento no se resiente
    ============================================================ */
 .carousel-wrapper {
-    --card-w: min(72vw, 310px, 44vh);
+    --card-w: max(170px, min(72vw, 310px, 44vh));
     --card-gap: 1.1rem;
     max-width: none;
     padding: calc(0.7rem + var(--safe-top)) 0 calc(0.7rem + var(--safe-bottom));
@@ -3484,11 +3483,24 @@ body::before {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-.carousel-user { margin-bottom: 0; gap: 0.5rem; min-width: 0; }
-.carousel-avatar { width: 36px; height: 36px; color: var(--ink); }
-.carousel-username { font-size: 1.1rem; }
-.carousel-header-right { gap: 0.5rem; }
-.carousel-progress-text { font-size: 0.82rem; font-weight: 600; color: var(--white); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.carousel-user,
+.carousel-header-right {
+    gap: 0.5rem;
+    margin: 0;
+    padding: 4px;
+    border: var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-lift);
+}
+.carousel-user { min-width: 0; padding-right: 1rem; }
+.carousel-user:hover { background: var(--glass-strong); }
+.carousel-header-right { padding-left: 0.95rem; }
+.carousel-avatar { width: 36px; height: 36px; color: var(--ink); box-shadow: none; }
+.carousel-username { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--ink); text-shadow: none; }
+.carousel-progress-text { font-size: 0.85rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* Tarjetas y controles van juntos, centrados en el alto libre */
 .carousel-track-wrapper { flex: 0 0 auto; margin-top: auto; overflow: visible; }
@@ -3514,18 +3526,19 @@ body::before {
     min-height: 0;
     padding: 0.7rem 0.7rem 1.1rem;
     justify-content: flex-start;
-    background: var(--paper);
+    background: var(--glass);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    border-radius: 10px;
-    box-shadow: 0 10px 26px rgba(30, 12, 30, 0.28);
-    opacity: 1;
-    filter: brightness(0.93);
-    transform: scale(0.9);
-    transition: transform 0.35s var(--ease), filter 0.35s ease;
+    border: var(--glass-edge);
+    border-radius: 32px;
+    box-shadow: var(--glass-lift);
+    opacity: 0.72;
+    filter: none;
+    transform: scale(0.92);
+    transition: transform 0.35s var(--ease), opacity 0.35s ease;
 }
 .carousel-card.centered {
-    filter: none;
+    opacity: 1;
     transform: none;
 }
 .carousel-card:active:not(.locked) { transform: scale(0.98); }
@@ -3539,8 +3552,8 @@ body::before {
     display: grid;
     place-items: center;
     overflow: hidden;
-    border-radius: 5px;
-    background: linear-gradient(160deg, #fbe3e2, #e6daf0);
+    border-radius: 22px;
+    background: linear-gradient(160deg, #fdeceb, #e9e0f4);
 }
 .carousel-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carousel-card-emoji,
@@ -3553,46 +3566,11 @@ body::before {
 .carousel-card.completed .carousel-card-number { color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75); }
 .carousel-card .status-badge { font-size: 0.75rem; padding: 0.3rem 0.65rem; backdrop-filter: none; }
 .carousel-card .status-badge.done { background: #2f7a4b; }
-.carousel-card .status-badge.active { background: var(--rose); }
+.carousel-card .status-badge.active { background: var(--tint); }
 .carousel-card .status-badge.locked { padding: 0.4rem; color: #fff; background: rgba(43, 29, 42, 0.55); }
 
 .carousel-card-title { margin: 0.8rem 0 0.2rem; font-size: 1.3rem; line-height: 1.15; color: var(--ink); text-shadow: none; }
 .carousel-card-desc { min-height: 2.8em; max-width: none; font-size: 0.84rem; line-height: 1.4; color: var(--ink-soft); }
-
-/* Mismo papel en la entrada, el detalle del reto y el final */
-:root { --paper: #fffaf5; --ink: #2b1d2a; --ink-soft: #6b5766; 
-    /* Versión oscura del color elegido por la pareja, legible sobre papel */
-    --rose: color-mix(in srgb, var(--accent) 45%, #5a0a38); }
-
-.welcome-card,
-.detail-challenge-card,
-.complete-card {
-    background: var(--paper);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: 0;
-    border-radius: 12px;
-    box-shadow: 0 14px 36px rgba(30, 12, 30, 0.3);
-}
-.welcome-card::before, .welcome-card::after,
-.detail-challenge-card::before, .detail-challenge-card::after,
-.complete-card::before, .complete-card::after { content: none; }
-.welcome-title, .detail-title, .complete-title { color: var(--ink); text-shadow: none; }
-.welcome-subtitle, .stat-value, .complete-icon { color: var(--rose); text-shadow: none; }
-.welcome-desc, .welcome-hint, .detail-description,
-.complete-subtitle, .complete-thanks, .stat-label { color: var(--ink-soft); text-shadow: none; }
-.welcome-hint { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.welcome-form input,
-.welcome-form input:focus { color: var(--ink); background: #fff; border: 1px solid #c9b6bf; box-shadow: none; }
-.welcome-form input:focus { border-color: var(--rose); outline: 2px solid rgba(163, 51, 94, 0.25); }
-.welcome-form input::placeholder { color: #85717e; }
-.tip-tag { font-size: 0.75rem; color: var(--rose); background: #fbe6ea; border: 0; }
-
-/* La acción principal destaca; apagada sigue siendo legible */
-.btn-primary { color: #fff; background: var(--rose); border-color: transparent; }
-.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--rose) 85%, #000); border-color: transparent; }
-.btn-primary:disabled { color: #6b5766; background: #eadfe2; border-color: transparent; opacity: 1; }
-.upload-area { background: rgba(33, 20, 42, 0.5); border-radius: 12px; }
 
 /* Flechas y puntos, bajo la tarjeta */
 .carousel-nav {
@@ -3602,9 +3580,9 @@ body::before {
     gap: 0.9rem;
     margin-bottom: auto;
 }
-.carousel-dots { padding: 0.75rem 0; }
-.carousel-dot { background: rgba(255, 255, 255, 0.55); }
-.carousel-dot.active { background: #fff; box-shadow: none; }
+.carousel-dots { padding: 0.8rem 1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
+.carousel-dot { background: rgba(29, 26, 34, 0.28); }
+.carousel-dot.active { background: var(--ink); box-shadow: none; }
 .carousel-arrow {
     width: 42px;
     height: 42px;
@@ -3614,14 +3592,14 @@ body::before {
     justify-content: center;
     border: 0;
     border-radius: 50%;
-    background: var(--paper);
+    background: var(--glass);
     color: var(--ink);
-    box-shadow: 0 4px 14px rgba(30, 12, 30, 0.25);
+    box-shadow: var(--glass-lift);
     cursor: pointer;
     transition: transform 0.15s ease, opacity 0.2s ease;
 }
 .carousel-arrow:hover { transform: scale(1.07); }
-.carousel-arrow:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.carousel-arrow:focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
 .carousel-arrow:disabled { opacity: 0.35; pointer-events: none; }
 
 /* En móvil se desliza con el dedo */
@@ -3630,6 +3608,134 @@ body::before {
 }
 @media (prefers-reduced-motion: reduce) {
     .carousel-card { transition: none; }
+}
+
+/* ============================================================
+   CRISTAL CLARO — superficies, textos y controles de toda la app
+   ============================================================ */
+/* Fondo luminoso; sin destellos ni brillo de ratón */
+#app-bg { filter: blur(10px) saturate(1.25); }
+#app-bg::before { background: rgba(255, 255, 255, 0.2); }
+#app-bg::after { background: none; }
+#light-sparks, #mouse-glow { display: none; }
+
+.welcome-card, .detail-challenge-card, .complete-card, .upload-area,
+.leaderboard-panel, .profile-panel, .dl-panel, .confirm-card,
+.modal-content, .done-card, .party-gallery-wrap, .complete-mine-wrap {
+    border: var(--glass-edge);
+    border-radius: var(--r-lg);
+    background: var(--glass);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+    box-shadow: var(--glass-lift);
+}
+/* Los paneles flotan sobre contenido: más opacos para leerse bien */
+.leaderboard-panel, .profile-panel, .dl-panel, .confirm-card, .modal-content, .done-card {
+    background: var(--glass-strong);
+    box-shadow: 0 24px 70px rgba(35, 20, 45, 0.3), inset 0 1px 0 #fff;
+}
+.done-card::before { content: none; }
+.party-gallery-wrap, .complete-mine-wrap { padding: 1rem; }
+.complete-gallery { max-width: none; }
+.modal-backdrop, .dl-backdrop, .leaderboard-overlay, .profile-overlay, .confirm-overlay {
+    background: rgba(40, 28, 48, 0.28);
+}
+
+/* Textos */
+.welcome-title, .complete-title, .detail-title, .lb-title, .profile-name, .dl-title,
+.confirm-title, .modal-title, .done-title, .party-gallery-title, .profile-photos-title,
+.lb-name, .upload-text { color: var(--ink); text-shadow: none; }
+.welcome-desc, .welcome-hint, .detail-description, .complete-subtitle, .complete-thanks,
+.stat-label, .party-gallery-sub, .party-empty, .party-loading, .lb-empty, .lb-loading,
+.lb-prog, .lb-pos, .profile-meta, .dl-sub, .dl-progress, .confirm-text, .done-sub,
+.pager-info, .upload-hint, .upload-icon, .gallery-filter label { color: var(--ink-soft); text-shadow: none; }
+.welcome-subtitle, .stat-value, .complete-icon, .lb-title svg, .party-gallery-title svg { color: var(--tint); text-shadow: none; }
+/* La tipografía de la pareja queda para los títulos grandes; la interfaz usa la del sistema */
+.carousel-card-title, .detail-title, .lb-title, .profile-name, .dl-title, .confirm-title,
+.modal-title, .party-gallery-title, .profile-photos-title, .upload-text, .stat-value {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.lb-pos.pos-1 { color: #8a6100; }
+.lb-pos.pos-2 { color: #5b6470; }
+.lb-pos.pos-3 { color: #96502a; }
+
+/* Campos */
+.welcome-form input,
+.welcome-form input:focus { color: var(--ink); background: var(--fill); border: 1px solid transparent; box-shadow: none; }
+.welcome-form input:focus { background: #fff; border-color: var(--tint); outline: none; }
+.welcome-form input::placeholder { color: #655e6d; }
+.welcome-hint { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Botones */
+.btn-primary { min-height: 46px; color: #fff; background: var(--tint); border-color: transparent; box-shadow: none; }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--tint) 87%, #000); border-color: transparent; }
+.btn-primary:disabled { color: #655e6d; background: var(--fill); border-color: transparent; opacity: 1; }
+.btn-secondary, .modal-btn, .pager-btn, .lb-jump, .lb-jump.is-here,
+.btn-trophy, .btn-logout, .lightbox-close, .person-dd-btn {
+    color: var(--ink);
+    background: var(--fill);
+    border-color: transparent;
+    box-shadow: none;
+}
+.btn-secondary:not(:disabled):hover, .modal-btn:hover, .pager-btn:hover:not(:disabled), .lb-jump:hover,
+.btn-trophy:hover, .btn-logout:hover, .lightbox-close:hover, .person-dd-btn:hover {
+    color: var(--ink);
+    background: var(--fill-hover);
+    border-color: transparent;
+}
+.pager-btn:disabled { opacity: 0.4; }
+/* Botones sueltos sobre el fondo: cristal propio */
+.complete-view-btns .btn-secondary, .complete-actions .btn-secondary, #btn-sample-photo,
+.btn-back, .btn-back:hover, .detail-actions .btn-trophy, .detail-actions .btn-logout, .btn-summary, .btn-summary:hover {
+    color: var(--ink);
+    border: var(--glass-edge);
+    background: var(--glass);
+    box-shadow: var(--glass-lift);
+}
+.complete-view-btns .btn-secondary:hover, .complete-actions .btn-secondary:hover,
+#btn-sample-photo:hover, .btn-back:hover, .btn-summary:hover { background: var(--glass-strong); }
+.complete-view-btns .btn-secondary.active { color: #fff; background: var(--tint); border-color: transparent; }
+.btn-summary svg { color: var(--tint); }
+.btn-avatar, .profile-avatar, .person-dd-avatar { color: var(--ink); background: linear-gradient(135deg, var(--accent), #d9d4f3); border-color: rgba(255, 255, 255, 0.8); }
+.btn-back, .detail-actions button { width: 40px; height: 40px; }
+
+/* Detalle */
+.tip-tag { font-size: 0.78rem; color: var(--tint); background: color-mix(in srgb, var(--accent) 24%, #fff); border: 0; }
+.upload-area, .upload-area:hover { border: 1.5px dashed rgba(60, 50, 70, 0.3); }
+.upload-preview img { background: none; }
+
+/* Listas */
+.lb-row { background: var(--fill); border-color: transparent; border-radius: 14px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lb-row[data-name]:hover { background: var(--fill-hover); border-color: transparent; }
+.lb-row.me { background: color-mix(in srgb, var(--accent) 32%, #fff); border-color: transparent; box-shadow: none; }
+.lb-you { color: #fff; background: var(--tint); }
+.lb-bar, .profile-bar { background: rgba(60, 50, 70, 0.14); }
+.lb-bar i, .profile-bar i { background: var(--tint); }
+.dl-item { border-color: transparent; background: var(--fill); }
+.dl-item.selected { border-color: var(--tint); }
+.dl-item.selected .dl-check { color: #fff; background: var(--tint); border-color: var(--tint); }
+.dl-progress { background: var(--fill); border-color: transparent; }
+.dl-sub { padding-right: 3rem; }
+.person-dd-cap { color: var(--ink-soft); }
+.person-dd-value { color: var(--tint); }
+.person-dd-menu { background: #faf8fb; border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: 0 16px 44px rgba(35, 20, 45, 0.26); }
+.person-dd-menu * { color: var(--ink); }
+.person-dd-item:hover, .person-dd-count,
+.person-dd-item.active .person-dd-count { color: var(--ink); }
+.person-dd-item:hover, .person-dd-count { background: var(--fill); }
+.toast, .toast.success { color: var(--ink); font-weight: 500; border: var(--glass-edge); border-radius: 999px; background: var(--glass-strong); box-shadow: 0 12px 36px rgba(35, 20, 45, 0.26); }
+
+/* El visor de fotos sigue oscuro para que destaque la imagen */
+.photo-lightbox { background: rgba(18, 13, 22, 0.78); }
+/* La pista de zoom iba debajo del contador en móvil */
+.lightbox-zoom-hint { top: auto; bottom: 3.4rem; left: 50%; transform: translateX(-50%); white-space: nowrap; color: rgba(255, 255, 255, 0.85); }
+.photo-lightbox .lightbox-close { color: #fff; background: rgba(255, 255, 255, 0.18); }
+
+/* Quien reduce transparencias en su sistema ve superficies opacas */
+@media (prefers-reduced-transparency: reduce) {
+    :root { --glass: #f8f5f9; --glass-strong: #f8f5f9; --glass-filter: none; }
 }
 
 /* ============================================================
@@ -3647,8 +3753,11 @@ body::before {
     gap: 0.5rem;
     font-size: 0.8rem;
     line-height: 1.15;
-    color: rgba(255, 255, 255, 0.92);
-    background: #21142a;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
+    border-bottom: 1px solid var(--hairline);
 }
 .demo-tag {
     padding: 0.2rem 0.5rem;
@@ -3657,23 +3766,23 @@ body::before {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #21142a;
-    background: #ffc4d6;
+    color: #fff;
+    background: var(--tint);
 }
 .demo-btn {
     flex-shrink: 0;
     min-height: 30px;
     padding: 0 0.7rem;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 0;
     border-radius: 999px;
     font: inherit;
     font-weight: 600;
-    color: #fff;
-    background: transparent;
+    color: var(--ink);
+    background: var(--fill);
     cursor: pointer;
 }
-.demo-btn:hover { background: rgba(255, 255, 255, 0.14); }
-.demo-btn:focus-visible { outline: 2px solid #ffc4d6; outline-offset: 1px; }
+.demo-btn:hover { background: var(--fill-hover); }
+.demo-btn:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
 .is-demo { --safe-top-demo: calc(40px + var(--safe-top)); }
 .is-demo .screen { top: var(--safe-top-demo); --safe-top: 0px; }
 @media (max-width: 480px) {

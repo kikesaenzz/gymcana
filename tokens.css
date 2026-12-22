@@ -1,0 +1,31 @@
+/* ============================================================
+   SISTEMA VISUAL — cristal claro estilo iOS
+   Lo comparten la app de invitados y las páginas de gestión
+   ============================================================ */
+:root {
+    --accent: #f2a4ba;
+    /* Versión oscura del color elegido: botones y enlaces legibles */
+    --tint: color-mix(in srgb, var(--accent) 45%, #5a0a38);
+
+    --ink: #1d1a22;
+    --ink-soft: #514b58;
+    --danger: #b3261e;
+    --success: #1d6b3a;
+
+    /* Fuente del sistema en Apple; Inter en el resto */
+    --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+    --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.58));
+    --glass-strong: rgba(250, 248, 251, 0.84);
+    --glass-filter: blur(26px) saturate(180%);
+    --glass-edge: 1px solid rgba(255, 255, 255, 0.75);
+    --glass-lift: 0 10px 34px rgba(45, 25, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    /* Relleno gris de sistema: campos, segmentos y botones secundarios */
+    --fill: rgba(110, 100, 125, 0.13);
+    --fill-hover: rgba(110, 100, 125, 0.22);
+    --hairline: rgba(60, 50, 70, 0.14);
+
+    --r-lg: 28px;
+    --r-md: 18px;
+    --r-sm: 12px;
+}

@@ -2091,6 +2091,8 @@
             $('#profile-meta').textContent = (progress != null
                 ? `${mine.length} ${mine.length === 1 ? 'foto subida' : 'fotos subidas'} · ${progress}/${CHALLENGES.length} retos`
                 : `${mine.length} ${mine.length === 1 ? 'foto subida' : 'fotos subidas'}`);
+            // Sin dato de progreso, mejor sin barra que con una a cero
+            $('#profile-bar-fill').parentElement.hidden = progress == null;
             $('#profile-bar-fill').style.width =
                 (progress != null ? Math.round((progress / CHALLENGES.length) * 100) : 0) + '%';
 

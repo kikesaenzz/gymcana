@@ -5,97 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Invitados · Gincana Boda</title>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background: #1a1a2e;
-            color: #eee;
-            font-family: 'DM Sans', sans-serif;
-            min-height: 100vh;
-            padding: 32px 16px;
-        }
-        main { max-width: 860px; margin: 0 auto; }
-        h1 { font-family: 'Playfair Display', serif; font-size: 1.9rem; margin-bottom: 4px; }
-        .muted { color: rgba(255,255,255,.55); font-size: .92rem; }
-        .stats { display: flex; gap: 12px; margin: 22px 0; flex-wrap: wrap; }
-        .stat {
-            background: rgba(255,255,255,.06);
-            border: 1px solid rgba(255,255,255,.1);
-            border-radius: 14px;
-            padding: 14px 22px;
-            text-align: center;
-            min-width: 130px;
-        }
-        .stat b { display: block; font-size: 1.7rem; font-weight: 600; }
-        .stat span { font-size: .8rem; color: rgba(255,255,255,.55); }
-        .actions { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        button {
-            font-family: 'DM Sans', sans-serif;
-            font-size: .95rem;
-            padding: 10px 18px;
-            border-radius: 10px;
-            border: 1px solid rgba(255,255,255,.18);
-            background: #b8956a;
-            color: #1a1a2e;
-            font-weight: 500;
-            cursor: pointer;
-        }
-        button.secondary { background: rgba(255,255,255,.08); color: #eee; }
-        button:hover { filter: brightness(1.08); }
-        .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); }
-        table { width: 100%; border-collapse: collapse; font-size: .93rem; }
-        th, td { padding: 11px 14px; text-align: left; }
-        th { background: rgba(255,255,255,.07); font-weight: 500; color: rgba(255,255,255,.7); white-space: nowrap; }
-        td { border-top: 1px solid rgba(255,255,255,.07); }
-        tr:nth-child(even) td { background: rgba(255,255,255,.03); }
-        td.num { text-align: center; }
-        #status { margin-top: 14px; }
-        .note {
-            margin-top: 26px;
-            font-size: .85rem;
-            color: #d4a5a5;
-            background: rgba(212,165,165,.08);
-            border: 1px solid rgba(212,165,165,.25);
-            border-radius: 10px;
-            padding: 10px 14px;
-        }
-        .empty { padding: 26px; text-align: center; color: rgba(255,255,255,.5); }
-    
-        /* Densidad compacta */
-        body { padding: 18px 14px; }
-        h1 { font-size: 1.45rem; }
-        .muted { font-size: .86rem; }
-        .stats { gap: 8px; margin: 12px 0; flex-wrap: nowrap; }
-        .stat { flex: 0 1 130px; min-width: 0; padding: 8px 10px; border-radius: 10px; }
-        .stat b { font-size: 1.3rem; }
-        .actions { gap: 8px; margin-bottom: 12px; }
-        .actions button, .actions a { padding: 8px 14px; font-size: .88rem; }
-        th, td { padding: 7px 10px; }
-        .empty { padding: 18px; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/gestion.css">
 </head>
 <body>
 <main>
-    <h1>📋 Invitados registrados</h1>
-    <p class="muted">Gincana Fotográfica — quién se ha registrado y cuántas fotos ha subido.</p>
+    <h1>Invitados registrados</h1>
+    <p class="muted">Quién se ha registrado y cuántas fotos ha subido.</p>
     <p class="muted" id="event-label"></p>
 
     <div class="stats" id="stats"></div>
 
     <div class="actions">
-        <button id="btn-csv">⬇️ Descargar Excel (CSV)</button>
-        <button id="btn-reload" class="secondary">🔄 Actualizar</button>
+        <button id="btn-csv">Descargar Excel (CSV)</button>
+        <button id="btn-reload" class="secondary">Actualizar</button>
     </div>
 
     <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th class="num">#</th>
                     <th>Nombre</th>
                     <th>Registro</th>
-                    <th style="text-align:center">Fotos</th>
+                    <th class="num">Fotos</th>
                 </tr>
             </thead>
             <tbody id="tbody">
@@ -106,7 +40,7 @@
 
     <p class="muted" id="status"></p>
 
-    <p class="note">⚠️ Esta página no está enlazada desde la web principal. No compartas esta URL: cualquiera con ella puede ver la lista de invitados.</p>
+    <p class="note">Esta página no está enlazada desde la web principal. No compartas esta URL: cualquiera con ella puede ver la lista de invitados.</p>
 </main>
 
 <script>
@@ -134,7 +68,7 @@
     const api = (p) => `${p}?event=${encodeURIComponent(EVENT)}`;
 
     const label = $('#event-label');
-    if (label) label.textContent = `Evento: ${EVENT} · cambia el parámetro ?event= para ver otra boda`;
+    if (label) label.textContent = `Boda: ${EVENT}`;
 
     function photoCounts() {
         const counts = {};
