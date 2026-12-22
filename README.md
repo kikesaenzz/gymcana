@@ -9,6 +9,9 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── index.html        # SPA: bienvenida, retos, detalle, completado + galería global
 ├── styles.css        # Estilos (tema oscuro, efecto glass, fondo con ruido)
 ├── app.js            # Lógica: retos, cámara/galería, subida, galería y registro
+├── botones.css/.js   # Efecto de los botones, común a todas las páginas
+├── campos.js         # Campos de fecha, lista y color (/admin y /setup)
+├── editor.js         # Pestañas, retos y vista previa (/admin y /setup)
 ├── demo.js           # Boda de ejemplo: datos ficticios, sin servidor
 ├── demo-fotos/       # Fotos de ejemplo (Unsplash, ver CREDITOS.md) y portada para compartir
 ├── config.js         # Configuración de Cloudinary (cloud name y upload preset)

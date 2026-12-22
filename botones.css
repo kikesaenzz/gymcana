@@ -1,0 +1,54 @@
+/* ============================================================
+   BOTONES — un único comportamiento en toda la web
+   Se carga el último en todas las páginas. Al pasar el ratón el
+   botón se eleva, proyecta el color de la boda y una luz sigue al
+   puntero por debajo del texto (botones.js); al pulsar, se hunde.
+   Usa translate/scale para no pisar los transform de cada botón.
+   ============================================================ */
+:where(.btn, .back-btn, .actions button, .btn-primary, .btn-secondary, .btn-summary, .modal-btn, .lb-jump,
+.person-dd-btn, .demo-btn, .btn-back, .btn-trophy, .btn-logout, .btn-avatar, .btn-remove, .lightbox-close, .lb-nav,
+.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .lista-opcion, .fecha-titulo button,
+.fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item) { position: relative; }
+
+.btn, .back-btn, .actions button, .btn-primary, .btn-secondary, .btn-summary, .modal-btn, .lb-jump,
+.person-dd-btn, .demo-btn, .btn-back, .btn-trophy, .btn-logout, .btn-avatar, .btn-remove, .lightbox-close, .lb-nav,
+.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .lista-opcion, .fecha-titulo button,
+.fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
+    --luz: color-mix(in srgb, var(--accent) 75%, #fff);
+    --subida: -2px;
+    --sombra: 0 8px 20px color-mix(in srgb, var(--tint) 30%, transparent);
+    isolation: isolate;
+    transition: translate 0.4s var(--spring), scale 0.4s var(--spring), box-shadow 0.3s ease, background-color 0.25s ease, color 0.2s ease;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: radial-gradient(circle 7rem at var(--x, 50%) var(--y, 50%), var(--luz), transparent);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+    }
+    & svg { transition: scale 0.4s var(--spring); }
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) { translate: 0 var(--subida); box-shadow: var(--sombra); }
+        &:hover:not(:disabled)::after { opacity: 1; }
+        &:hover:not(:disabled) svg { scale: 1.14; }
+    }
+    &:active:not(:disabled) { translate: none; scale: 0.95; transition-duration: 0.12s; }
+}
+
+/* Sobre color, la luz es blanca */
+.btn-primary, .actions #btn-csv, .complete-view-btns .btn-secondary.active, .lb-nav, .photo-lightbox .lightbox-close,
+.fecha-titulo button[aria-expanded=true], .fecha-rejilla button.elegido, .muestras button { --luz: rgba(255, 255, 255, 0.34); }
+.btn-danger { --luz: rgba(179, 38, 30, 0.3); --sombra: 0 8px 20px rgba(179, 38, 30, 0.22); }
+
+/* Dentro de listas y selectores solo se enciende la luz: ahí nada se mueve */
+.campo-boton, .lista-opcion, .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
+    --subida: 0;
+    --sombra: none;
+}
+.fecha-rejilla button.actual { --sombra: inset 0 0 0 1.5px var(--tint); }

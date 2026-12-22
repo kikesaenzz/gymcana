@@ -78,7 +78,12 @@
     // demo.js; si ese fichero faltase, falla en vez de usar datos reales.
     const IS_DEMO = EVENT.id === 'demo';
 
+    // Vista previa del editor (/admin y /setup): enseña la app con los
+    // cambios sin guardar, pero no registra invitados ni guarda nada.
+    const IS_PREVIEW = window.parent !== window && new URLSearchParams(location.search).has('previa');
+
     async function api(url, options) {
+        if (IS_PREVIEW && options && options.method) return new Response('{}');
         return IS_DEMO ? window.GincanaDemo.fetch(url) : fetch(url, options);
     }
 
@@ -156,12 +161,14 @@
     }
 
     function writeSession(name) {
+        if (IS_PREVIEW) return;
         try {
             localStorage.setItem(sessionKey(), JSON.stringify({ name: name, event: EVENT.id, at: Date.now() }));
         } catch (e) {}
     }
 
     function clearSession() {
+        if (IS_PREVIEW) return;
         try { localStorage.removeItem(sessionKey()); } catch (e) {}
     }
 
@@ -189,6 +196,12 @@
         if (initialized) return;
         initialized = true;
         bindEvents();
+        if (IS_PREVIEW) {
+            state.username = 'Invitado';
+            renderCarousel();
+            window.parent.postMessage({ type: 'PREVIEW_READY' }, location.origin);
+            return;
+        }
         if (IS_DEMO) setupDemo();
         canonicalizeUrl();
 
@@ -331,6 +344,7 @@
     }
 
     function saveState() {
+        if (IS_PREVIEW) return;
         try {
             if (state.username) {
                 localStorage.setItem(storageKey(), JSON.stringify({
@@ -459,8 +473,8 @@
             loadState();
             state.username = name;
             try {
-                localStorage.setItem(lastUserKey(), name);
-                if (!IS_DEMO) localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
+                if (!IS_PREVIEW) localStorage.setItem(lastUserKey(), name);
+                if (!IS_DEMO && !IS_PREVIEW) localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
                 writeSession(name);
             } catch (e) {}
             registerUser(name);
@@ -921,7 +935,8 @@
     }
 
     // ── RENDER CAROUSEL ──────────────────────────────────────
-    function renderCarousel() {
+    // focusId: reto que debe quedar centrado; sin él, el que toca ahora
+    function renderCarousel(focusId) {
         const track = $('#carousel-track');
         const dotsContainer = $('#carousel-dots');
         const completed = state.completedChallenges.length;
@@ -939,7 +954,7 @@
 
         // Cards
         const firstRender = !track.children.length;
-        track.innerHTML = CHALLENGES.map((challenge) => {
+        track.innerHTML = CHALLENGES.map((challenge, i) => {
             const isCompleted = state.completedChallenges.includes(challenge.id);
             const isCurrent = nextChallenge && nextChallenge.id === challenge.id;
             const isLocked = !isCompleted && !isCurrent;
@@ -962,7 +977,8 @@
                             ? `<img src="${escapeHtml(thumbUrl(photo.url))}" alt="" draggable="false" decoding="async">`
                             : `<div class="carousel-card-emoji">${challenge.emoji}</div>`}
                         <div class="carousel-card-status">${statusHTML}</div>
-                        <div class="carousel-card-number">${challenge.id} / ${total}</div>
+                        <div class="carousel-card-number">${i + 1} / ${total}</div>
+                        ${IS_PREVIEW ? moveButtons(i, total) : ''}
                     </div>
                     <div class="carousel-card-title">${challenge.title}</div>
                     <div class="carousel-card-desc">${challenge.description}</div>
@@ -976,7 +992,8 @@
         ).join('');
 
         // Scroll to current card (el scroller es el track, no el wrapper)
-        const currentIdx = nextChallenge ? CHALLENGES.indexOf(nextChallenge) : -1;
+        const focused = CHALLENGES.findIndex(c => String(c.id) === String(focusId));
+        const currentIdx = focused >= 0 ? focused : nextChallenge ? CHALLENGES.indexOf(nextChallenge) : -1;
         measureCarousel();
         if (firstRender) {
             // Al entrar ya está en su sitio: solo se ve aparecer las tarjetas
@@ -984,13 +1001,18 @@
             track.classList.add('intro');
             setTimeout(() => track.classList.remove('intro'), 900);
         } else if (currentIdx >= 0) {
-            setTimeout(() => goToCard(currentIdx), 350);
+            setTimeout(() => goToCard(currentIdx), focusId ? 0 : 350);
         }
 
         // Click on card centers it, then opens if current
         track.querySelectorAll('.carousel-card').forEach(function(card) {
-            card.addEventListener('click', function() {
+            card.addEventListener('click', function(e) {
                 if (carouselDragMoved) return;
+                const move = e.target.closest('.card-move button');
+                if (move) {
+                    window.parent.postMessage({ type: 'PREVIEW_MOVE', id: Number(card.dataset.id), dir: Number(move.dataset.dir) }, location.origin);
+                    return;
+                }
                 var id = parseInt(card.dataset.id);
                 var challenge = CHALLENGES.find(function(c) { return c.id === id; });
                 var isCompleted = state.completedChallenges.includes(id);
@@ -1013,6 +1035,32 @@
             });
         });
 
+    }
+
+    // En la vista previa del editor cada tarjeta se puede cambiar de sitio
+    function moveButtons(i, total) {
+        const button = (dir, label, points, off) => `<button type="button" data-dir="${dir}" aria-label="${label}" title="${label}" ${off ? 'disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="${points}"/></svg></button>`;
+        return `<div class="card-move">${button(-1, 'Mover antes', '15 6 9 12 15 18', i === 0)}<span>Mover</span>${button(1, 'Mover después', '9 6 15 12 9 18', i === total - 1)}</div>`;
+    }
+
+    // Repinta el carrusel deslizando cada tarjeta desde su sitio anterior.
+    // Sin imán mientras tanto: seguiría a las tarjetas en movimiento.
+    let reorderTimer = 0;
+    function reorderCards(render) {
+        const track = $('#carousel-track');
+        const scroll = track.scrollLeft;
+        const before = new Map([...track.children].map(c => [c.dataset.id, c.offsetLeft]));
+        clearTimeout(reorderTimer);
+        track.classList.add('reordering');
+        reorderTimer = setTimeout(() => track.classList.remove('reordering'), 700);
+        render();
+        track.scrollLeft = scroll;
+        paintCarousel();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        [...track.children].forEach(card => {
+            const dx = before.get(card.dataset.id) - card.offsetLeft;
+            if (dx) card.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 450, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        });
     }
 
     // ── MOVIMIENTO DEL CARRUSEL ──────────────────────────────
@@ -1269,6 +1317,7 @@
     // ── SUBMIT PHOTO ─────────────────────────────────────────
     async function submitPhoto() {
         if (!selectedFile || !state.currentChallengeId) return;
+        if (IS_PREVIEW) { showToast('En la vista previa no se suben fotos'); return; }
         const btn = $('#btn-submit');
         const challenge = CHALLENGES.find(c => c.id === state.currentChallengeId);
         // ¿Es una repetición del reto? Entonces se sustituye, no se suma
@@ -2331,16 +2380,15 @@
 
     // ── PREVIEW postMessage (admin split-pane) ───────────────
     window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !IS_PREVIEW) return;
         if (!e.data || e.data.type !== 'PREVIEW_CONFIG') return;
         const cfg = e.data.config;
+        const centered = CHALLENGES[centeredCardIndex()];
         applyEventConfig(cfg);
-        // Si los retos cambiaron, re-renderizar el carrusel si está visible
-        if (Array.isArray(cfg.challenges)) {
-            const challengesScreen = document.getElementById('screen-challenges');
-            if (challengesScreen && challengesScreen.classList.contains('active')) {
-                renderCarousel();
-            }
-        }
+        // Se enseña la pantalla a la que afecta la pestaña abierta en el editor
+        navigateTo(cfg.screen);
+        if (!state.username) state.username = 'Invitado';
+        reorderCards(() => renderCarousel(cfg.focusId || (centered && centered.id)));
     });
 
     // ── BOOT ─────────────────────────────────────────────────
