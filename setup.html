@@ -4,91 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Personaliza vuestra boda · Gincana</title>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#faf9f7;--surface:#fff;--border:#e8e2da;--text:#2a2520;--muted:#8a8078;--accent:#f2a4ba;--radius:12px;--shadow:0 2px 16px rgba(0,0,0,.08)}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
-h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500}
-input,textarea,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:.93rem;width:100%;outline:none;transition:border .15s}
-input:focus,textarea:focus,select:focus{border-color:var(--accent)}
-textarea{resize:vertical;min-height:70px}
-label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
-.field{margin-bottom:16px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:500;cursor:pointer;transition:filter .15s}
-.btn:hover{filter:brightness(.95)}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-sm{padding:7px 14px;font-size:.85rem}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-
-/* Gate screen */
-#screen-gate{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-.gate-box{background:var(--surface);box-shadow:var(--shadow);border-radius:var(--radius);padding:40px 36px;width:min(380px,100%);text-align:center}
-.gate-box h1{font-size:1.6rem;margin-bottom:6px}
-.gate-box p{color:var(--muted);font-size:.9rem;margin-bottom:28px}
-.gate-error{color:#c0392b;font-size:.85rem;margin-top:10px;min-height:20px}
-
-/* Editor layout */
-#screen-editor{display:none}
-.editor-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10}
-.editor-header h1{font-size:1.2rem}
-.editor-wrap{display:grid;grid-template-columns:1fr;max-width:720px;margin:0 auto;padding:24px}
-.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow)}
-.section-card h2{font-size:1.1rem;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-
-/* Colors */
-.color-row{display:flex;align-items:center;gap:10px}
-.color-row input[type=color]{width:44px;height:38px;padding:2px;border-radius:6px;cursor:pointer;border:1px solid var(--border)}
-.color-row input[type=text]{flex:1}
-.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .15s}
-.swatch:hover,.swatch.selected{border-color:var(--text)}
-
-/* BG presets */
-.bg-presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
-.bg-preset{border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .15s;aspect-ratio:16/9;position:relative}
-.bg-preset img{width:100%;height:100%;object-fit:cover;display:block}
-.bg-preset.selected{border-color:var(--accent)}
-.bg-preset .preset-label{position:absolute;bottom:0;left:0;right:0;padding:5px 8px;font-size:.75rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
-.bg-upload{margin-top:10px}
-.bg-upload-hint{font-size:.8rem;color:var(--muted);margin-top:6px}
-
-/* Challenge editor */
-.challenge-item{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;background:var(--bg)}
-.challenge-item-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.challenge-num{font-size:.75rem;color:var(--muted);min-width:22px}
-.challenge-emoji-input{width:52px!important;text-align:center;font-size:1.3rem;padding:6px;border-radius:8px}
-.challenge-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.challenge-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-.add-challenge-btn{width:100%;margin-top:6px;justify-content:center;border-style:dashed}
-
-/* Success banner */
-.save-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;background:var(--accent);color:#fff;position:fixed;bottom:0;left:0;right:0;transform:translateY(100%);transition:transform .3s}
-.save-bar.show{transform:translateY(0)}
-.save-bar p{font-size:.9rem}
-
-/* Publish callout */
-.publish-callout{background:linear-gradient(135deg,#f8f0ea,#fdf5f8);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:14px}
-.publish-callout .pub-icon{font-size:1.6rem}
-.publish-callout h3{font-size:1rem;margin-bottom:3px}
-.publish-callout p{font-size:.85rem;color:var(--muted)}
-.pub-toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
-.toggle-track{width:44px;height:24px;background:#ccc;border-radius:12px;position:relative;transition:background .2s}
-.toggle-track.on{background:var(--accent)}
-.toggle-thumb{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.toggle-track.on .toggle-thumb{left:22px}
-
-.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:.9rem;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none}
-.toast.show{opacity:1}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/gestion.css">
 </head>
 <body>
 
 <!-- ACCESS GATE -->
 <div id="screen-gate">
   <div class="gate-box">
-    <h1>¡Hola! 🎉</h1>
+    <h1>Vuestra boda</h1>
     <p id="gate-subtitle">Accede para personalizar vuestra boda</p>
     <div class="field" style="text-align:left">
       <label>Clave de acceso</label>
@@ -101,18 +26,19 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 
 <!-- EDITOR -->
 <div id="screen-editor">
+  <div class="editor-left">
   <div class="editor-header">
     <h1 id="editor-title">Vuestra Boda</h1>
     <button class="btn btn-primary btn-sm" onclick="saveAll()">Guardar cambios</button>
   </div>
-  <div class="editor-wrap">
+  <div class="editor-scroll">
 
     <!-- BODA INFO -->
     <div class="section-card">
       <h2>Información de la boda</h2>
-      <div class="field"><label>Vuestros nombres</label><input id="e-names" placeholder="Ana y Carlos"></div>
+      <div class="field"><label>Vuestros nombres</label><input id="e-names" placeholder="Ana y Carlos" oninput="syncPreview()"></div>
       <div class="field"><label>Fecha</label><input id="e-date" type="date"></div>
-      <div class="field"><label>Mensaje de bienvenida para los invitados</label><textarea id="e-welcome" rows="3" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial."></textarea></div>
+      <div class="field"><label>Mensaje de bienvenida para los invitados</label><textarea id="e-welcome" rows="3" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." oninput="syncPreview()"></textarea></div>
     </div>
 
     <!-- DISEÑO -->
@@ -128,7 +54,7 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
       </div>
       <div class="field">
         <label>Tipografía del título</label>
-        <select id="e-font">
+        <select id="e-font" onchange="syncPreview()">
           <option value="Bodoni Moda">Bodoni Moda — Clásica y elegante</option>
           <option value="Playfair Display">Playfair Display — Romántica</option>
           <option value="Cormorant Garamond">Cormorant Garamond — Lujosa</option>
@@ -172,26 +98,19 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
       <button class="btn btn-secondary add-challenge-btn" onclick="addChallenge()">+ Añadir reto</button>
     </div>
 
-    <!-- PUBLICAR -->
-    <div class="section-card">
-      <h2>Publicar</h2>
-      <div class="publish-callout">
-        <div class="pub-icon">🌐</div>
-        <div style="flex:1">
-          <h3>¿Listo para que lo vean tus invitados?</h3>
-          <p>Cuando publiques, la gincana será accesible para todos los invitados.</p>
-        </div>
-        <label class="pub-toggle" onclick="togglePublished()">
-          <div class="toggle-track" id="pub-toggle-track">
-            <div class="toggle-thumb"></div>
-          </div>
-        </label>
-      </div>
-    </div>
 
-    <div style="height:60px"></div>
-  </div>
-</div>
+    <div style="height:40px"></div>
+  </div><!-- /editor-scroll -->
+  </div><!-- /editor-left -->
+  <div class="editor-right-preview">
+    <span class="preview-label">Vista previa en tiempo real</span>
+    <iframe id="preview-iframe" src="about:blank" title="Vista previa de la gincana"></iframe>
+    <div class="preview-device-toggle">
+      <button class="preview-device-btn active" id="btn-desktop" onclick="setPreviewDevice('desktop')">Escritorio</button>
+      <button class="preview-device-btn" id="btn-mobile" onclick="setPreviewDevice('mobile')">Móvil</button>
+    </div>
+  </div><!-- /editor-right-preview -->
+</div><!-- /screen-editor -->
 
 <div class="toast" id="toast"></div>
 
@@ -203,7 +122,6 @@ const CLIENT_KEY = params.get('key') || '';
 let cfg = null;
 let currentBg = 'fondo2';
 let currentChallenges = [];
-let isPublished = false;
 let bgImageUrl = null;
 
 const ACCENT_SWATCHES = ['#f2a4ba','#b8956a','#a8d8b9','#9bb5d9','#c9a7e8','#e8c07d','#e07d7d','#7dbde8'];
@@ -252,7 +170,6 @@ function initEditor(c) {
     cfg = c;
     currentBg = c.bgPreset || 'fondo2';
     currentChallenges = JSON.parse(JSON.stringify(c.challenges || []));
-    isPublished = !!c.published;
     bgImageUrl = c.bgImage || null;
 
     document.getElementById('editor-title').textContent = c.names || 'Vuestra Boda';
@@ -266,10 +183,10 @@ function initEditor(c) {
     renderSwatches(c.accentColor || '#f2a4ba');
     renderBgPresets(currentBg);
     renderChallenges();
-    updatePublishToggle();
 
     document.getElementById('screen-gate').style.display = 'none';
-    document.getElementById('screen-editor').style.display = 'block';
+    document.getElementById('screen-editor').style.display = 'flex';
+    initPreview();
 }
 
 // ── SAVE ──────────────────────────────────────────────────────────────
@@ -283,7 +200,6 @@ async function saveAll() {
         bgPreset: currentBg,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
-        published: isPublished,
     };
     const btn = document.querySelector('.editor-header .btn-primary');
     btn.disabled = true;
@@ -312,15 +228,20 @@ function pickSwatch(c) {
     document.getElementById('e-accent').value = c;
     document.getElementById('e-accent-picker').value = c;
     renderSwatches(c);
+    syncPreview();
 }
 
 function syncColor(v) {
     document.getElementById('e-accent').value = v;
     renderSwatches(v);
+    syncPreview();
 }
 
 function syncColorPicker(v) {
-    if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById('e-accent-picker').value = v;
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        document.getElementById('e-accent-picker').value = v;
+        syncPreview();
+    }
     renderSwatches(v);
 }
 
@@ -334,6 +255,7 @@ function selectBg(preset) {
     currentBg = preset;
     bgImageUrl = null;
     renderBgPresets(preset);
+    syncPreview();
 }
 
 async function handleBgUpload(input) {
@@ -353,6 +275,7 @@ async function handleBgUpload(input) {
     currentBg = null;
     document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('selected'));
     hint.textContent = 'Imagen subida correctamente ✓';
+    syncPreview();
 }
 
 // ── RETOS ─────────────────────────────────────────────────────────────
@@ -372,20 +295,17 @@ function renderChallenges() {
             <div class="challenge-actions">
                 ${i > 0 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},-1)">↑</button>` : ''}
                 ${i < currentChallenges.length - 1 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},1)">↓</button>` : ''}
-                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:#c0392b">✕ Eliminar</button>
+                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:var(--danger)">Eliminar</button>
             </div>
         </div>
     `).join('');
-}
-
-function updateChallenge(i, field, value) {
-    currentChallenges[i][field] = value;
 }
 
 function addChallenge() {
     const id = (currentChallenges.reduce((m, c) => Math.max(m, c.id || 0), 0)) + 1;
     currentChallenges.push({ id, emoji: '📸', title: 'Nuevo reto', description: 'Descripción del reto.', tips: [] });
     renderChallenges();
+    syncPreview();
     requestAnimationFrame(() => {
         const items = document.querySelectorAll('.challenge-item');
         items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -396,6 +316,7 @@ function removeChallenge(i) {
     if (currentChallenges.length <= 1) { showToast('Debe haber al menos un reto', 'error'); return; }
     currentChallenges.splice(i, 1);
     renderChallenges();
+    syncPreview();
 }
 
 function moveChallenge(i, dir) {
@@ -403,18 +324,14 @@ function moveChallenge(i, dir) {
     if (j < 0 || j >= currentChallenges.length) return;
     [currentChallenges[i], currentChallenges[j]] = [currentChallenges[j], currentChallenges[i]];
     renderChallenges();
+    syncPreview();
 }
 
-// ── PUBLISH ───────────────────────────────────────────────────────────
-function togglePublished() {
-    isPublished = !isPublished;
-    updatePublishToggle();
+function updateChallenge(i, field, value) {
+    currentChallenges[i][field] = value;
+    syncPreview();
 }
 
-function updatePublishToggle() {
-    const track = document.getElementById('pub-toggle-track');
-    track.classList.toggle('on', isPublished);
-}
 
 // ── UTILS ─────────────────────────────────────────────────────────────
 function esc(s) {
@@ -422,11 +339,52 @@ function esc(s) {
         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// ── PREVIEW ───────────────────────────────────────────────────────────
+let previewIframe = null;
+let previewReady = false;
+
+function initPreview() {
+    previewIframe = document.getElementById('preview-iframe');
+    previewIframe.src = `/?event=${encodeURIComponent(EVENT_ID)}`;
+    previewIframe.addEventListener('load', () => {
+        previewReady = true;
+        syncPreview();
+    });
+}
+
+function syncPreview() {
+    if (!previewIframe || !previewReady) return;
+    previewIframe.contentWindow.postMessage({
+        type: 'PREVIEW_CONFIG',
+        config: {
+            names: document.getElementById('e-names').value.trim(),
+            date: document.getElementById('e-date').value,
+            welcomeMessage: document.getElementById('e-welcome').value.trim(),
+            accentColor: document.getElementById('e-accent').value.trim() || '#f2a4ba',
+            fontHeading: document.getElementById('e-font').value,
+            bgPreset: currentBg,
+            bgImage: bgImageUrl,
+            challenges: currentChallenges,
+        }
+    }, '*');
+}
+
+function setPreviewDevice(device) {
+    const iframe = document.getElementById('preview-iframe');
+    document.getElementById('btn-desktop').classList.toggle('active', device === 'desktop');
+    document.getElementById('btn-mobile').classList.toggle('active', device === 'mobile');
+    if (device === 'mobile') {
+        iframe.style.cssText = 'width:375px;height:812px;border:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 20px 60px rgba(0,0,0,.2);border-radius:20px';
+    } else {
+        iframe.style.cssText = 'width:100%;height:100%;border:none;position:absolute;inset:0';
+    }
+}
+
 let toastTimer;
 function showToast(msg, type) {
     const t = document.getElementById('toast');
     t.textContent = msg;
-    t.style.background = type === 'error' ? '#c0392b' : '#27ae60';
+    t.style.background = type === 'error' ? '#c0392b' : '#1d6b3a';
     t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2800);

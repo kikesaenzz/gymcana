@@ -69,6 +69,8 @@ module.exports = async (req, res) => {
             const slug = slugify(rawSlug);
 
             if (!slug) return res.status(400).json({ error: 'names or slug required' });
+            // /boda/demo es la boda de ejemplo y no usa datos reales
+            if (slug === 'demo') return res.status(409).json({ error: 'el slug "demo" está reservado para la boda de ejemplo' });
 
             const existing = await redis.get(`event:${slug}`);
             if (existing) return res.status(409).json({ error: 'slug ya existe' });

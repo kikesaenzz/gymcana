@@ -9,16 +9,25 @@
     <!-- Assets siempre desde la raíz: permite las URLs /boda/<slug> -->
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#141020">
+    <meta name="theme-color" content="#f1e6ea">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gincana">
     <meta name="description" content="Gincana fotográfica de la boda: completa retos y sube tus fotos">
     <title>Gincana Fotográfica</title>
+    <!-- Vista previa al compartir el enlace (LinkedIn, WhatsApp...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Gincana Fotográfica para bodas">
+    <meta property="og:description" content="Retos, fotos y clasificación para los invitados de tu boda.">
+    <meta property="og:image" content="https://gincana-boda.vercel.app/demo-fotos/portada.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -30,6 +39,14 @@
     <!-- Toques de luz que se encienden solos -->
     <div id="light-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="mouse-glow"></div>
+
+    <!-- Solo visible en la boda de ejemplo (/boda/demo) -->
+    <div class="demo-bar" id="demo-bar" hidden>
+        <span class="demo-tag">Demo</span>
+        <span class="demo-text">Boda de ejemplo: personas y fotos ficticias</span>
+        <button class="demo-btn" id="demo-finish">Ver final</button>
+        <button class="demo-btn" id="demo-reset">Reiniciar</button>
+    </div>
 
     <!-- ========== SCREEN 1: WELCOME ========== -->
     <div id="screen-welcome" class="screen active">
@@ -83,7 +100,15 @@
                 </div>
             </div>
 
-            <div class="carousel-dots" id="carousel-dots"></div>
+            <div class="carousel-nav">
+                <button class="carousel-arrow carousel-arrow-prev" id="carousel-prev" aria-label="Reto anterior">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <div class="carousel-dots" id="carousel-dots"></div>
+                <button class="carousel-arrow carousel-arrow-next" id="carousel-next" aria-label="Reto siguiente">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -130,6 +155,8 @@
                     <button class="btn-remove" id="btn-remove">Cambiar foto</button>
                 </div>
             </div>
+
+            <button class="btn-secondary" id="btn-sample-photo" hidden>Usar una foto de ejemplo</button>
 
             <button class="btn-primary btn-submit" id="btn-submit" disabled>
                 <span class="btn-text">Enviar foto</span>
@@ -335,6 +362,7 @@
 
     <script src="config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="demo.js"></script>
     <script src="app.js"></script>
     <script>
         (function() {

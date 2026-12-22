@@ -3,6 +3,12 @@ const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.K
 
 const ALLOWED_FIELDS = ['names', 'date', 'welcomeMessage', 'accentColor', 'bgPreset', 'bgImage', 'fontHeading', 'logo', 'challenges', 'published'];
 
+// Lo que pueden ver los novios: todo menos las notas internas
+function forClient(config) {
+    const { adminNotes: _n, ...visible } = config;
+    return visible;
+}
+
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, OPTIONS');
@@ -21,7 +27,7 @@ module.exports = async (req, res) => {
         if (config.clientKey !== key) return res.status(401).json({ error: 'invalid key' });
 
         if (req.method === 'GET') {
-            return res.status(200).json(config);
+            return res.status(200).json(forClient(config));
         }
 
         if (req.method === 'PUT') {
@@ -33,7 +39,7 @@ module.exports = async (req, res) => {
 
             const updated = { ...config, ...updates };
             await redis.set(`event:${event}`, updated);
-            return res.status(200).json(updated);
+            return res.status(200).json(forClient(updated));
         }
 
         return res.status(405).json({ error: 'method not allowed' });

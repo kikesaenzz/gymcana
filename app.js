@@ -55,7 +55,8 @@
     // URL única y compartible por boda: /boda/<slug>
     function canonicalizeUrl() {
         try {
-            localStorage.setItem(STORAGE_PREFIX + 'last_event', EVENT.id);
+            // La demo no se recuerda: la raíz debe seguir llevando a la boda real
+            if (!IS_DEMO) localStorage.setItem(STORAGE_PREFIX + 'last_event', EVENT.id);
             if (!/^https?:$/.test(location.protocol)) return;
             const target = '/boda/' + EVENT.id;
             if (location.pathname !== target) history.replaceState(null, '', target);
@@ -70,6 +71,15 @@
         const q = new URLSearchParams(params || {});
         q.set('event', EVENT.id);
         return path + '?' + q.toString();
+    }
+
+    // ── BODA DE EJEMPLO (/boda/demo) ───────────────────────
+    // Toda llamada al servidor pasa por api(). En la demo responde
+    // demo.js; si ese fichero faltase, falla en vez de usar datos reales.
+    const IS_DEMO = EVENT.id === 'demo';
+
+    async function api(url, options) {
+        return IS_DEMO ? window.GincanaDemo.fetch(url) : fetch(url, options);
     }
 
     let state = {
@@ -179,6 +189,7 @@
         if (initialized) return;
         initialized = true;
         bindEvents();
+        if (IS_DEMO) setupDemo();
         canonicalizeUrl();
 
         // Ya hay sesión en este dispositivo y para esta boda → se entra directo
@@ -188,13 +199,55 @@
         // Sin sesión: se rellena el último nombre usado de esta boda
         // (o el antiguo, previo al multi-evento) y queda listo para pulsar.
         try {
-            const last = localStorage.getItem(lastUserKey()) || localStorage.getItem(STORAGE_PREFIX + 'last_user');
+            const last = localStorage.getItem(lastUserKey())
+                || (IS_DEMO ? window.GincanaDemo.VISITOR_NAME : localStorage.getItem(STORAGE_PREFIX + 'last_user'));
             if (last) {
                 const input = $('#username-input');
                 input.value = last;
                 $('#btn-start').disabled = false;
             }
         } catch (e) {}
+    }
+
+    // ── DEMO: aviso fijo y atajos para verla en un minuto ────
+    function setupDemo() {
+        const demo = window.GincanaDemo;
+        demo.connect(() => state);
+        document.documentElement.classList.add('is-demo');
+        $('#demo-bar').hidden = false;
+        $('#btn-sample-photo').hidden = false;
+
+        $('#btn-sample-photo').addEventListener('click', async () => {
+            const reto = state.currentChallengeId;
+            const file = await demo.samplePhoto(reto);
+            if (state.currentChallengeId === reto) selectPhoto(file);
+        });
+
+        $('#demo-finish').addEventListener('click', () => {
+            if (!state.username) {
+                state.username = demo.VISITOR_NAME;
+                loadState();
+                state.username = demo.VISITOR_NAME;
+                writeSession(state.username);
+            }
+            CHALLENGES.forEach(c => {
+                if (state.completedChallenges.includes(c.id)) return;
+                state.completedChallenges.push(c.id);
+                state.photos[c.id] = { url: demo.photoUrl(c.id, 'b'), fileName: c.filename };
+            });
+            state.completedChallenges.sort((a, b) => a - b);
+            saveState();
+            showCompleteScreen();
+        });
+
+        $('#demo-reset').addEventListener('click', () => {
+            try {
+                Object.keys(localStorage)
+                    .filter(k => k.startsWith(eventPrefix()))
+                    .forEach(k => localStorage.removeItem(k));
+            } catch (e) {}
+            location.reload();
+        });
     }
 
     // ── PERSISTENCE ──────────────────────────────────────────
@@ -281,7 +334,7 @@
             // nombre original (fotos subidas antes de normalizar).
             const keys = [...new Set([normalizeName(state.username), state.username])].filter(Boolean);
             const responses = await Promise.all(keys.map(k =>
-                fetch(apiUrl('/api/sync', { username: k }))
+                api(apiUrl('/api/sync', { username: k }))
                     .then(r => (r.ok ? r.json() : { resources: [] }))
                     .catch(() => ({ resources: [] }))
             ));
@@ -318,7 +371,7 @@
 
     // ── REGISTRO DE INVITADOS ────────────────────────────────
     function registerUser(name) {
-        fetch('/api/register', {
+        api('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, event: EVENT.id })
@@ -368,14 +421,16 @@
             // la misma persona antes de continuar, con un mensaje
             // integrado en la app (sin diálogos del navegador).
             try {
-                const [uRes, gRes] = await Promise.all([fetch(apiUrl('/api/users')), fetch(apiUrl('/api/gallery'))]);
-                const users = uRes.ok ? await uRes.json() : [];
+                const [uRes, gRes] = await Promise.all([
+                    api(apiUrl('/api/users', { name })),
+                    api(apiUrl('/api/gallery'))
+                ]);
+                const registered = uRes.ok ? (await uRes.json()).taken : false;
                 const photos = gRes.ok ? await gRes.json() : [];
                 const taken = new Set();
-                (Array.isArray(users) ? users : []).forEach(u => { if (u && u.name) taken.add(normalizeName(u.name)); });
                 (Array.isArray(photos) ? photos : []).forEach(p => { if (p && p.user) taken.add(normalizeName(p.user)); });
 
-                if (taken.has(key)) {
+                if (registered || taken.has(key)) {
                     const ok = await showNameConfirm(name);
                     if (!ok) {
                         delete btnStart.dataset.busy;
@@ -390,7 +445,7 @@
             state.username = name;
             try {
                 localStorage.setItem(lastUserKey(), name);
-                localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
+                if (!IS_DEMO) localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
                 writeSession(name);
             } catch (e) {}
             registerUser(name);
@@ -723,32 +778,81 @@
             if (dotsFrame) return;
             dotsFrame = requestAnimationFrame(() => { dotsFrame = 0; updateDots(); });
         }, { passive: true });
-        track.addEventListener('wheel', function (e) {
+        // Rueda: un gesto avanza un reto, animado. El gesto horizontal del
+        // trackpad se deja al navegador, que ya desliza con suavidad.
+        let wheelSum = 0, wheelLast = 0, wheelStep = 0;
+        track.addEventListener('wheel', (e) => {
+            if (e.ctrlKey) return; // zoom del navegador
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stopCarouselMotion(); return; }
             e.preventDefault();
-            track.scrollLeft += e.deltaY * 2;
+            const now = performance.now();
+            if (now - wheelLast > 160) wheelSum = 0;
+            wheelLast = now;
+            if (now - wheelStep < 260) return;
+            wheelSum += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+            if (Math.abs(wheelSum) < 30) return;
+            stepCarousel(Math.sign(wheelSum));
+            wheelSum = 0;
+            wheelStep = now;
         }, { passive: false });
+        // El dedo manda: si toca durante una animación, se interrumpe
+        track.addEventListener('touchstart', stopCarouselMotion, { passive: true });
+
+        // La flecha pulsada da un empujón en su dirección
+        const pressArrow = (e, dir) => {
+            stepCarousel(dir);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            e.currentTarget.querySelector('svg').animate(
+                [{ transform: 'none' }, { transform: `translateX(${dir * 7}px)` }, { transform: 'none' }],
+                { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+            );
+        };
+        $('#carousel-prev').addEventListener('click', (e) => pressArrow(e, -1));
+        $('#carousel-next').addEventListener('click', (e) => pressArrow(e, 1));
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            if (!document.querySelector('#screen-challenges.active')) return;
+            if (document.querySelector('.photo-lightbox.active, .leaderboard-overlay.active, #profile-modal.active')) return;
+            e.preventDefault();
+            stepCarousel(e.key === 'ArrowLeft' ? -1 : 1);
+        });
 
         // Escritorio: arrastrar con el ratón para deslizar entre retos
-        let dragging = false, dragStartX = 0, dragStartScroll = 0;
+        let drag = null;
         track.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'touch') return; // el táctil ya desliza solo
-            dragging = true;
+            if (e.pointerType === 'touch' || e.button !== 0) return; // el táctil ya desliza solo
+            stopCarouselMotion();
             carouselDragMoved = false;
-            dragStartX = e.clientX;
-            dragStartScroll = track.scrollLeft;
+            drag = { x: e.clientX, scroll: track.scrollLeft, index: centeredCardIndex() };
         });
         track.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const dx = e.clientX - dragStartX;
-            if (Math.abs(dx) > 5) carouselDragMoved = true;
-            track.scrollLeft = dragStartScroll - dx;
+            if (!drag) return;
+            const dx = e.clientX - drag.x;
+            if (!carouselDragMoved) {
+                if (Math.abs(dx) <= 5) return;
+                carouselDragMoved = true;
+                // Sin imán mientras se arrastra: si no, cada píxel salta de tarjeta
+                track.classList.add('moving');
+                try { track.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            track.scrollLeft = drag.scroll - dx;
         });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-            track.addEventListener(ev, () => { dragging = false; });
-        });
+        const endDrag = (e) => {
+            if (!drag) return;
+            const from = drag.index;
+            const dx = e.clientX - drag.x;
+            drag = null;
+            if (!carouselDragMoved) return;
+            // Un arrastre corto pero claro también cambia de reto
+            let target = centeredCardIndex();
+            if (target === from && Math.abs(dx) > 50) target -= Math.sign(dx);
+            goToCard(target);
+        };
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
 
-        // Dots inferiores: mantener el dedo los agranda y deslizar
-        // sobre ellos salta rápidamente de tarjeta en tarjeta
+        // Dots inferiores: pulsar o deslizar sobre ellos salta
+        // rápidamente de tarjeta en tarjeta
         const dotsBar = $('#carousel-dots');
         let scrubbing = false;
         let scrubIdx = -1;
@@ -764,29 +868,17 @@
             return best;
         };
 
-        const scrollToCard = (i, behavior) => {
-            const cards = track.querySelectorAll('.carousel-card');
-            const card = cards[i];
-            if (!card) return;
-            track.scrollTo({
-                left: card.offsetLeft + card.offsetWidth / 2 - track.offsetWidth / 2,
-                behavior: behavior || 'smooth'
-            });
-        };
-
         const endScrub = () => {
             if (!scrubbing) return;
             scrubbing = false;
             scrubIdx = -1;
-            dotsBar.classList.remove('scrubbing');
         };
 
         dotsBar.addEventListener('pointerdown', (e) => {
             scrubbing = true;
             scrubIdx = nearestDot(e.clientX);
-            dotsBar.classList.add('scrubbing');
             if (dotsBar.setPointerCapture) { try { dotsBar.setPointerCapture(e.pointerId); } catch (_) {} }
-            if (scrubIdx >= 0) scrollToCard(scrubIdx, 'auto');
+            if (scrubIdx >= 0) goToCard(scrubIdx);
             e.preventDefault();
         });
         dotsBar.addEventListener('pointermove', (e) => {
@@ -794,7 +886,7 @@
             const i = nearestDot(e.clientX);
             if (i >= 0 && i !== scrubIdx) {
                 scrubIdx = i;
-                scrollToCard(i, 'auto');
+                goToCard(i);
             }
         });
         dotsBar.addEventListener('pointerup', endScrub);
@@ -824,6 +916,7 @@
             const isCompleted = state.completedChallenges.includes(challenge.id);
             const isCurrent = nextChallenge && nextChallenge.id === challenge.id;
             const isLocked = !isCompleted && !isCurrent;
+            const photo = isCompleted ? state.photos[challenge.id] : null;
 
             let statusHTML = '';
             if (isCompleted) {
@@ -837,9 +930,13 @@
             return `
                 <div class="carousel-card ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isLocked ? 'locked' : ''}"
                      data-id="${challenge.id}">
-                    <div class="carousel-card-number">${challenge.id} / ${total}</div>
-                    <div class="carousel-card-status">${statusHTML}</div>
-                    <div class="carousel-card-emoji">${challenge.emoji}</div>
+                    <div class="carousel-card-photo">
+                        ${photo && photo.url
+                            ? `<img src="${escapeHtml(thumbUrl(photo.url))}" alt="" draggable="false" decoding="async">`
+                            : `<div class="carousel-card-emoji">${challenge.emoji}</div>`}
+                        <div class="carousel-card-status">${statusHTML}</div>
+                        <div class="carousel-card-number">${challenge.id} / ${total}</div>
+                    </div>
                     <div class="carousel-card-title">${challenge.title}</div>
                     <div class="carousel-card-desc">${challenge.description}</div>
                 </div>
@@ -852,17 +949,8 @@
         ).join('');
 
         // Scroll to current card (el scroller es el track, no el wrapper)
-        const currentCard = track.querySelector('.carousel-card.current');
-        if (currentCard) {
-            setTimeout(() => {
-                const cardCenter = currentCard.offsetLeft + currentCard.offsetWidth / 2;
-                track.scrollTo({
-                    left: cardCenter - track.offsetWidth / 2,
-                    behavior: 'smooth'
-                });
-                setTimeout(updateDots, 350);
-            }, 100);
-        }
+        const currentIdx = nextChallenge ? CHALLENGES.indexOf(nextChallenge) : -1;
+        if (currentIdx >= 0) setTimeout(() => goToCard(currentIdx), 100);
 
         // Click on card centers it, then opens if current
         track.querySelectorAll('.carousel-card').forEach(function(card) {
@@ -874,11 +962,7 @@
                 var isCurrent = nextChallenge && nextChallenge.id === id;
 
                 // Always center the card on click
-                var cardCenter = card.offsetLeft + card.offsetWidth / 2;
-                track.scrollTo({
-                    left: cardCenter - track.offsetWidth / 2,
-                    behavior: 'smooth'
-                });
+                goToCard(CHALLENGES.indexOf(challenge));
 
                 // Un reto ya completado se puede repetir: se abre para
                 // sustituir la foto (la clasificación cuenta retos distintos)
@@ -897,29 +981,74 @@
         updateDots();
     }
 
+    // ── MOVIMIENTO DEL CARRUSEL ──────────────────────────────
+    // Todo desplazamiento programado pasa por goToCard. El imán
+    // (scroll-snap) se suspende con .moving mientras dura la animación.
+    let carouselFrame = 0;
+    let carouselTarget = -1; // destino en curso; -1 si está parado
+
+    function stopCarouselMotion() {
+        cancelAnimationFrame(carouselFrame);
+        carouselTarget = -1;
+        $('#carousel-track').classList.remove('moving');
+    }
+
+    function goToCard(index) {
+        const track = $('#carousel-track');
+        const cards = track.querySelectorAll('.carousel-card');
+        if (!cards.length) return;
+        stopCarouselMotion();
+        const i = Math.max(0, Math.min(cards.length - 1, index));
+        const card = cards[i];
+        const from = track.scrollLeft;
+        const to = card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2;
+        if (Math.abs(to - from) < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            track.scrollLeft = to;
+            updateDots();
+            return;
+        }
+        carouselTarget = i;
+        track.classList.add('moving');
+        const duration = Math.min(750, 420 + Math.abs(to - from) * 0.12);
+        const start = performance.now();
+        const step = (now) => {
+            const t = Math.min(1, Math.max(0, (now - start) / duration));
+            track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
+            if (t < 1) carouselFrame = requestAnimationFrame(step);
+            else stopCarouselMotion();
+        };
+        carouselFrame = requestAnimationFrame(step);
+    }
+
+    // Parte del destino en curso: varias pulsaciones seguidas se suman
+    function stepCarousel(dir) {
+        goToCard((carouselTarget >= 0 ? carouselTarget : centeredCardIndex()) + dir);
+    }
+
+    function centeredCardIndex() {
+        const track = $('#carousel-track');
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        track.querySelectorAll('.carousel-card').forEach((card, i) => {
+            const dist = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+            if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+        return best;
+    }
+
     // Marca como activo el punto de la tarjeta más cercana al centro.
-    // Usa coordenadas visuales (getBoundingClientRect), así funciona
-    // mientras el usuario desliza con el dedo, la rueda o los clics.
+    // Funciona mientras el usuario desliza con el dedo, la rueda o los clics.
     function updateDots() {
         const track = $('#carousel-track');
         if (!track) return;
         const cards = track.querySelectorAll('.carousel-card');
+        const closestIdx = centeredCardIndex();
+        cards.forEach((c, i) => c.classList.toggle('centered', i === closestIdx));
+        $('#carousel-prev').disabled = closestIdx <= 0;
+        $('#carousel-next').disabled = closestIdx >= cards.length - 1;
+
         const dots = document.querySelectorAll('#carousel-dots .carousel-dot');
         if (!cards.length || dots.length !== cards.length) return;
-
-        const trackRect = track.getBoundingClientRect();
-        const center = trackRect.left + trackRect.width / 2;
-        let closestIdx = 0;
-        let closestDist = Infinity;
-
-        cards.forEach((card, i) => {
-            const r = card.getBoundingClientRect();
-            const dist = Math.abs(r.left + r.width / 2 - center);
-            if (dist < closestDist) {
-                closestDist = dist;
-                closestIdx = i;
-            }
-        });
 
         dots.forEach((d, i) => d.classList.toggle('active', i === closestIdx));
     }
@@ -964,7 +1093,10 @@
 
     function handleFileSelect() {
         const file = $('#file-input-gallery').files[0] || $('#file-input-camera').files[0];
-        if (!file) return;
+        if (file) selectPhoto(file);
+    }
+
+    function selectPhoto(file) {
         if (!file.type.startsWith('image/')) { showToast('Solo se aceptan imágenes'); return; }
         if (file.size > 10 * 1024 * 1024) { showToast('La imagen es muy grande (máx. 10MB)'); return; }
 
@@ -1062,7 +1194,9 @@
 
         try {
             let result;
-            if (CLOUDINARY_CONFIG.cloudName !== 'TU_CLOUD_NAME') {
+            if (IS_DEMO) {
+                result = await window.GincanaDemo.upload(selectedFile);
+            } else if (CLOUDINARY_CONFIG.cloudName !== 'TU_CLOUD_NAME') {
                 result = await uploadToCloudinary(selectedFile, challenge.id);
             } else {
                 result = await saveLocally(selectedFile, state.currentChallengeId);
@@ -1541,7 +1675,7 @@
         }
 
         try {
-            const res = await fetch(apiUrl('/api/gallery'));
+            const res = await api(apiUrl('/api/gallery'));
             if (!res.ok) throw new Error('Error cargando la galería');
             const photos = await res.json();
             if (!Array.isArray(photos)) throw new Error('Respuesta no válida');
@@ -1784,11 +1918,12 @@
         const cached = !!lbList;
         renderLeaderboard(!cached, false, false);
         try {
-            const [uRes, gRes] = await Promise.all([fetch(apiUrl('/api/users')), fetch(apiUrl('/api/gallery'))]);
-            const users = uRes.ok ? await uRes.json() : [];
+            // La lista de invitados es privada: participan quienes ya han
+            // subido alguna foto y quien está usando este dispositivo
+            const gRes = await api(apiUrl('/api/gallery'));
             const photos = gRes.ok ? await gRes.json() : [];
             lbList = buildRanking(
-                Array.isArray(users) ? users : [],
+                state.username ? [{ name: state.username }] : [],
                 Array.isArray(photos) ? photos : []
             );
             // Siempre se arranca en el Top 1: el salto a tu puesto se
@@ -1954,7 +2089,7 @@
             // Reutiliza la galería ya cargada; si no, la trae ahora
             let photos = partyPhotos;
             if (!photos || photos.length === 0) {
-                const res = await fetch(apiUrl('/api/gallery'));
+                const res = await api(apiUrl('/api/gallery'));
                 const data = res.ok ? await res.json() : [];
                 photos = Array.isArray(data) ? data : [];
                 partyPhotos = photos;
@@ -1966,6 +2101,8 @@
             $('#profile-meta').textContent = (progress != null
                 ? `${mine.length} ${mine.length === 1 ? 'foto subida' : 'fotos subidas'} · ${progress}/${CHALLENGES.length} retos`
                 : `${mine.length} ${mine.length === 1 ? 'foto subida' : 'fotos subidas'}`);
+            // Sin dato de progreso, mejor sin barra que con una a cero
+            $('#profile-bar-fill').parentElement.hidden = progress == null;
             $('#profile-bar-fill').style.width =
                 (progress != null ? Math.round((progress / CHALLENGES.length) * 100) : 0) + '%';
 
@@ -2035,7 +2172,7 @@
     // ── EVENT CONFIG ─────────────────────────────────────────
     async function loadEventConfig() {
         try {
-            const res = await fetch(apiUrl('/api/config'));
+            const res = await api(apiUrl('/api/config'));
             if (!res.ok) return; // sin config → usa defaults hardcoded
             const cfg = await res.json();
             applyEventConfig(cfg);
@@ -2059,12 +2196,21 @@
 
         // Color accent
         const accent = cfg.accentColor;
-        if (accent) document.documentElement.style.setProperty('--accent', accent);
+        if (accent) {
+            document.documentElement.style.setProperty('--accent', accent);
+            // Derivar variables relacionadas
+            const r = parseInt(accent.slice(1,3),16);
+            const g = parseInt(accent.slice(3,5),16);
+            const b = parseInt(accent.slice(5,7),16);
+            document.documentElement.style.setProperty('--accent-glow', `rgba(${r},${g},${b},0.25)`);
+            document.documentElement.style.setProperty('--accent-soft', `rgba(${r},${g},${b},0.12)`);
+            document.documentElement.style.setProperty('--accent-dark', `rgb(${Math.max(0,r-30)},${Math.max(0,g-30)},${Math.max(0,b-30)})`);
+        }
 
         // Tipografía del título
         const font = cfg.fontHeading;
         if (font) {
-            document.documentElement.style.setProperty('--font-heading', `'${font}', serif`);
+            document.documentElement.style.setProperty('--font-display', `'${font}', serif`);
             if (font !== 'Bodoni Moda') {
                 const link = document.createElement('link');
                 link.rel = 'stylesheet';
@@ -2076,6 +2222,7 @@
         // Fondo
         const bgEl = document.getElementById('app-bg');
         if (bgEl) {
+            bgEl.style.backgroundImage = '';
             if (cfg.bgImage) {
                 bgEl.style.backgroundImage = `url(${cfg.bgImage})`;
             } else if (cfg.bgPreset && cfg.bgPreset !== 'fondo2') {
@@ -2094,6 +2241,20 @@
             if (titleEl) titleEl.textContent = cfg.names;
         }
     }
+
+    // ── PREVIEW postMessage (admin split-pane) ───────────────
+    window.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'PREVIEW_CONFIG') return;
+        const cfg = e.data.config;
+        applyEventConfig(cfg);
+        // Si los retos cambiaron, re-renderizar el carrusel si está visible
+        if (Array.isArray(cfg.challenges)) {
+            const challengesScreen = document.getElementById('screen-challenges');
+            if (challengesScreen && challengesScreen.classList.contains('active')) {
+                renderCarousel();
+            }
+        }
+    });
 
     // ── BOOT ─────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', async function () {

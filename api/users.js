@@ -5,9 +5,24 @@
 // la clave normalizada. Se filtran por evento (?event=<slug>):
 // los registros antiguos (sin etiqueta evento_*) pertenecen al
 // evento por defecto.
+//
+// La lista completa exige la clave de administración
+// (Authorization: Bearer <ADMIN_KEY>). Sin clave solo se puede
+// preguntar por un nombre concreto (?name=) y la respuesta es
+// { taken: true | false }.
 // ============================================================
 
 const DEFAULT_EVENT = process.env.DEFAULT_EVENT || 'boda';
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+
+function isAdmin(req) {
+    const header = String((req.headers && req.headers.authorization) || '');
+    return !!ADMIN_KEY && header === `Bearer ${ADMIN_KEY}`;
+}
+
+function normalize(s) {
+    return String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+}
 
 function belongsToEvent(tags, want) {
     const event = want || DEFAULT_EVENT;
@@ -19,13 +34,19 @@ function belongsToEvent(tags, want) {
 module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Cache-Control', 'no-store');
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
     }
     if (req.method !== 'GET') {
         return res.status(405).json({ error: 'method not allowed' });
+    }
+
+    const name = normalize((req.query && req.query.name) || '');
+    if (!name && !isAdmin(req)) {
+        return res.status(401).json({ error: 'unauthorized' });
     }
 
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -68,6 +89,9 @@ module.exports = async (req, res) => {
         const users = [...byKey.values()]
             .sort((a, b) => String(a.registered).localeCompare(String(b.registered)));
 
+        if (name) {
+            return res.status(200).json({ taken: users.some(u => normalize(u.name) === name) });
+        }
         return res.status(200).json(users);
     } catch (e) {
         return res.status(500).json({ error: e.message });
