@@ -104,23 +104,7 @@ body::after {
 /* ============================================================
    MOUSE GLOW
    ============================================================ */
-#mouse-glow {
-    position: fixed;
-    width: 450px;
-    height: 450px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(242, 164, 186, 0.35) 0%, rgba(242, 164, 186, 0.12) 35%, rgba(250, 210, 222, 0.04) 60%, transparent 75%);
-    pointer-events: none;
-    z-index: 5;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    mix-blend-mode: screen;
-}
 
-body:hover #mouse-glow {
-    opacity: 1;
-}
 
 /* ============================================================
    SCREENS
@@ -2152,7 +2136,6 @@ body::before {
 
 /* Táctil: botones grandes y sin resplandor de ratón */
 @media (pointer: coarse) {
-    #mouse-glow { display: none; }
     .dl-view { width: 32px; height: 32px; }
 }
 
@@ -2216,64 +2199,6 @@ body::before {
 /* ============================================================
    TANDA 4 — LUCES AMBIENTALES: el fondo vive solo, sin ratón
    ============================================================ */
-#ambient-lights {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    mix-blend-mode: screen;
-}
-
-#ambient-lights i {
-    position: absolute;
-    display: block;
-    border-radius: 50%;
-    opacity: 0.55;
-    will-change: transform;
-}
-
-#ambient-lights i:nth-child(1) {
-    width: 46vmax;
-    height: 46vmax;
-    left: -14vmax;
-    top: -12vmax;
-    background: radial-gradient(circle, rgba(214, 168, 120, 0.5) 0%, rgba(214, 168, 120, 0.16) 45%, transparent 70%);
-    animation: amb-a 26s ease-in-out infinite alternate;
-}
-
-#ambient-lights i:nth-child(2) {
-    width: 42vmax;
-    height: 42vmax;
-    right: -16vmax;
-    bottom: -14vmax;
-    background: radial-gradient(circle, rgba(242, 164, 186, 0.46) 0%, rgba(242, 164, 186, 0.14) 45%, transparent 70%);
-    animation: amb-b 32s ease-in-out infinite alternate;
-}
-
-#ambient-lights i:nth-child(3) {
-    width: 34vmax;
-    height: 34vmax;
-    left: 34%;
-    top: 38%;
-    background: radial-gradient(circle, rgba(150, 165, 235, 0.42) 0%, rgba(150, 165, 235, 0.12) 45%, transparent 70%);
-    animation: amb-c 24s ease-in-out infinite alternate;
-}
-
-@keyframes amb-a {
-    from { transform: translate(0, 0) scale(1); opacity: 0.45; }
-    to   { transform: translate(14vw, 10vh) scale(1.18); opacity: 0.65; }
-}
-
-@keyframes amb-b {
-    from { transform: translate(0, 0) scale(1.06); opacity: 0.5; }
-    to   { transform: translate(-12vw, -9vh) scale(0.92); opacity: 0.62; }
-}
-
-@keyframes amb-c {
-    from { transform: translate(0, 0) scale(0.94); opacity: 0.3; }
-    to   { transform: translate(-9vw, 12vh) scale(1.22); opacity: 0.55; }
-}
 
 /* ============================================================
    BOTONES ESTILO iOS
@@ -2500,9 +2425,6 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
     /* Misma especificidad que las reglas base (nth-child/.active):
        al ir este bloque después, es él el que gana */
-    #ambient-lights i:nth-child(1),
-    #ambient-lights i:nth-child(2),
-    #ambient-lights i:nth-child(3) { animation: none; }
     .done-overlay,
     .done-overlay.active,
     .done-card { transition: none; }
@@ -2669,61 +2591,14 @@ body::before {
    TANDA 5 — TOQUES DE LUZ QUE SE ENCIENDEN SOLOS
    (destellos que aparecen y desaparecen sin ratón)
    ============================================================ */
-#light-sparks {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    mix-blend-mode: screen;
-}
-
-#light-sparks i {
-    position: absolute;
-    display: block;
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    opacity: 0;
-    will-change: transform, opacity;
-    animation: sparkPulse 7s ease-in-out infinite;
-}
-
-#light-sparks i:nth-child(1) { left: 8%; top: 14%; background: radial-gradient(circle, rgba(255, 214, 170, 0.85) 0%, transparent 70%); animation-duration: 6.5s; animation-delay: 0s; }
-#light-sparks i:nth-child(2) { right: 10%; top: 20%; left: auto; background: radial-gradient(circle, rgba(242, 164, 186, 0.85) 0%, transparent 70%); animation-duration: 8s; animation-delay: 1.6s; }
-#light-sparks i:nth-child(3) { left: 16%; bottom: 14%; top: auto; background: radial-gradient(circle, rgba(150, 165, 235, 0.8) 0%, transparent 70%); animation-duration: 7.2s; animation-delay: 3.2s; }
-#light-sparks i:nth-child(4) { right: 14%; bottom: 12%; left: auto; top: auto; background: radial-gradient(circle, rgba(214, 168, 120, 0.8) 0%, transparent 70%); animation-duration: 6.8s; animation-delay: 2.4s; }
-#light-sparks i:nth-child(5) { left: 47%; top: 7%; width: 70px; height: 70px; background: radial-gradient(circle, rgba(230, 200, 255, 0.8) 0%, transparent 70%); animation-duration: 9s; animation-delay: 4.4s; }
-#light-sparks i:nth-child(6) { left: 54%; bottom: 5%; top: auto; width: 74px; height: 74px; background: radial-gradient(circle, rgba(255, 205, 220, 0.8) 0%, transparent 70%); animation-duration: 7.6s; animation-delay: 5.6s; }
-
-@keyframes sparkPulse {
-    0%, 100% { opacity: 0; transform: scale(0.5); }
-    12% { opacity: 0.8; transform: scale(1.18); }
-    22% { opacity: 0.35; transform: scale(0.95); }
-    34% { opacity: 0.75; transform: scale(1.28); }
-    60% { opacity: 0; transform: scale(0.7); }
-}
 
 /* ============================================================
    TANDA 5 — ANIMACIONES DE PANTALLAS Y TARJETAS
    ============================================================ */
 
 /* Tarjetas del carrusel: entrada escalonada, breve y ágil */
-.screen.active .carousel-card { animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.screen.active .carousel-card:nth-child(1)  { animation-delay: 0.02s; }
-.screen.active .carousel-card:nth-child(2)  { animation-delay: 0.04s; }
-.screen.active .carousel-card:nth-child(3)  { animation-delay: 0.06s; }
-.screen.active .carousel-card:nth-child(4)  { animation-delay: 0.08s; }
-.screen.active .carousel-card:nth-child(5)  { animation-delay: 0.1s; }
-.screen.active .carousel-card:nth-child(6)  { animation-delay: 0.12s; }
-.screen.active .carousel-card:nth-child(7)  { animation-delay: 0.14s; }
-.screen.active .carousel-card:nth-child(8)  { animation-delay: 0.16s; }
-.screen.active .carousel-card:nth-child(9)  { animation-delay: 0.18s; }
-.screen.active .carousel-card:nth-child(10) { animation-delay: 0.2s; }
-.screen.active .carousel-card:nth-child(11) { animation-delay: 0.22s; }
-.screen.active .carousel-card:nth-child(12) { animation-delay: 0.24s; }
-.screen.active .carousel-card:nth-child(13) { animation-delay: 0.26s; }
-.screen.active .carousel-card:nth-child(14) { animation-delay: 0.28s; }
+.carousel-track.intro .carousel-card { animation: cardIn 0.7s var(--glide) backwards; }
+.carousel-track.intro .carousel-card.centered ~ .carousel-card { animation-delay: 0.08s; }
 
 @keyframes cardIn {
     from { opacity: 0; transform: translateY(22px) scale(0.96); }
@@ -2732,9 +2607,6 @@ body::before {
 /* La tarjeta actual respira: brillo interior animado por opacidad
    (NUNCA por box-shadow: repintaba el cristal con backdrop-filter
    cada frame y la página entera se notaba lenta) */
-.screen.active .carousel-card.current {
-    animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
 
 .screen.active .carousel-card.current::after {
     content: '';
@@ -2815,14 +2687,7 @@ body::before {
 /* ============================================================
    TANDA 5 — MÓVIL: MÁS MOVIMIENTO
    ============================================================ */
-@media (pointer: coarse) {
-    #ambient-lights i:nth-child(1) { animation-duration: 17s; }
-    #ambient-lights i:nth-child(2) { animation-duration: 21s; }
-    #ambient-lights i:nth-child(3) { animation-duration: 15s; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    #light-sparks i,
     .screen.active .carousel-card,
     .screen.active .carousel-card.current,
     .screen.active .detail-challenge-card,
@@ -3401,8 +3266,8 @@ body::before {
     border: var(--glass-edge);
     border-radius: 999px;
     background: var(--glass);
-    backdrop-filter: var(--glass-filter);
-    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: var(--glass-lift);
 }
 .carousel-user { min-width: 0; padding-right: 1rem; }
@@ -3448,13 +3313,14 @@ body::before {
     box-shadow: var(--glass-lift);
     opacity: 1;
     filter: none;
-    transform: scale(0.9);
-    transition: transform 0.55s var(--spring);
+    transform: none;
+    scale: 0.9; /* app.js lo ajusta según lo cerca que esté del centro */
+    will-change: scale;
+    transition: transform 0.3s var(--glide);
 }
-.carousel-card.centered { transform: none; }
 /* La foto se asienta dentro del marco cuando su tarjeta llega al centro */
-.carousel-card-photo > img { transform: scale(1.16); transition: transform 0.8s var(--glide); }
-.carousel-card-photo > .carousel-card-emoji { transform: scale(0.82) rotate(-8deg); transition: transform 0.6s var(--spring); }
+.carousel-card-photo > img { transform: scale(1.08); transition: transform 0.8s var(--glide); }
+.carousel-card-photo > .carousel-card-emoji { transform: scale(0.88); transition: transform 0.6s var(--glide); }
 .carousel-card.centered .carousel-card-photo > img,
 .carousel-card.centered .carousel-card-photo > .carousel-card-emoji { transform: none; }
 .carousel-card:active:not(.locked) { transform: scale(0.98); }
@@ -3497,7 +3363,7 @@ body::before {
     margin-bottom: auto;
 }
 .carousel-dots { padding: 0.8rem 1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
-.carousel-dot { background: rgba(29, 26, 34, 0.28); transition: width 0.45s var(--spring), border-radius 0.3s, background-color 0.3s; }
+.carousel-dot { background: rgba(29, 26, 34, 0.28); transition: width 0.4s var(--glide), background-color 0.3s; }
 .carousel-dot.active { background: var(--ink); box-shadow: none; }
 /* Al pasar el ratón o arrastrar la barra no cambia de color ni de tamaño */
 .carousel-arrow {
@@ -3535,7 +3401,7 @@ body::before {
 #app-bg { filter: blur(10px) saturate(1.25); }
 #app-bg::before { background: rgba(255, 255, 255, 0.2); }
 #app-bg::after { background: none; }
-#light-sparks, #mouse-glow { display: none; }
+body::before { content: none; }
 
 .welcome-card, .detail-challenge-card, .complete-card, .upload-area,
 .leaderboard-panel, .profile-panel, .dl-panel, .confirm-card,
@@ -3543,20 +3409,24 @@ body::before {
     border: var(--glass-edge);
     border-radius: var(--r-lg);
     background: var(--glass);
-    backdrop-filter: var(--glass-filter);
-    -webkit-backdrop-filter: var(--glass-filter);
+    /* El fondo ya está desenfocado: volver a hacerlo aquí no se ve y frena */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     box-shadow: var(--glass-lift);
 }
 /* Los paneles flotan sobre contenido: más opacos para leerse bien */
 .leaderboard-panel, .profile-panel, .dl-panel, .confirm-card, .modal-content, .done-card {
-    background: var(--glass-strong);
+    background: rgba(250, 248, 251, 0.95);
     box-shadow: 0 24px 70px rgba(35, 20, 45, 0.3), inset 0 1px 0 #fff;
 }
 .done-card::before { content: none; }
 .party-gallery-wrap, .complete-mine-wrap { padding: 1rem; }
 .complete-gallery { max-width: none; }
 .modal-backdrop, .dl-backdrop, .leaderboard-overlay, .profile-overlay, .confirm-overlay {
-    background: rgba(250, 243, 247, 0.42);
+    /* Velo en vez de desenfocar toda la pantalla: abre sin tirones en el móvil */
+    background: rgba(45, 28, 50, 0.38);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 /* Textos */
@@ -3694,23 +3564,28 @@ body::before {
 .btn-back:active, .btn-trophy:active, .btn-logout:active, .btn-avatar:active, .lightbox-close:active { transform: scale(0.95); }
 
 /* ── Movimiento ── */
-/* Abrir un reto avanza hacia dentro; volver, hacia atrás */
-.screen { transform: scale(0.95); transition: opacity 0.3s ease, transform 0.5s var(--glide), visibility 0s linear 0.3s; }
-#screen-detail { transform: translateX(70px); }
-#screen-complete { transform: translateY(50px); }
-.screen.active, #screen-detail.active, #screen-complete.active { transform: none; transition: opacity 0.3s ease, transform 0.5s var(--glide), visibility 0s; }
-.screen.active .detail-challenge-card { animation: rise 0.5s var(--glide) 0.06s backwards; }
-.screen.active .upload-area { animation: rise 0.5s var(--glide) 0.13s backwards; }
-.screen.active .btn-submit { animation: rise 0.5s var(--glide) 0.2s backwards; }
-.screen.active .detail-emoji { animation: emojiPop 0.6s var(--spring) 0.15s backwards; }
-@keyframes emojiPop { from { opacity: 0; transform: scale(0.4) rotate(-14deg); } }
+/* Como en iOS: lo que se abre crece desde el centro y lo que queda
+   detrás se acerca. Solo opacidad y escala, que no recalculan la página */
+.screen {
+    transform: scale(0.92);
+    transform-origin: 50% 45%;
+    transition: opacity 0.22s ease, transform 0.45s var(--glide), visibility 0s linear 0.45s;
+}
+#screen-challenges, #screen-welcome { transform: scale(1.08); }
+.screen.active, #screen-challenges.active, #screen-welcome.active {
+    transform: none;
+    transition: opacity 0.32s ease, transform 0.5s var(--glide), visibility 0s;
+}
+.screen.active .detail-challenge-card { animation: none; }
+.screen.active .upload-area { animation: rise 0.55s var(--glide) 0.05s backwards; }
+.screen.active .btn-submit { animation: rise 0.55s var(--glide) 0.1s backwards; }
 
-/* Paneles: el fondo se funde y la hoja sube con un leve rebote.
+/* Paneles: el fondo se funde y la hoja sube y se posa.
    allow-discrete permite animar también el cierre (display) */
 .leaderboard-overlay, .profile-overlay, .dl-overlay, .confirm-overlay, #photo-source-modal {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease, display 0.22s allow-discrete;
+    transition: opacity 0.26s ease, display 0.26s allow-discrete;
 }
 .leaderboard-overlay.active, .profile-overlay.active, .dl-overlay.active, .confirm-overlay.active, #photo-source-modal.active {
     opacity: 1;
@@ -3718,13 +3593,14 @@ body::before {
 }
 .leaderboard-overlay.active .leaderboard-panel, .leaderboard-panel, .profile-panel, .dl-panel, .confirm-card, .modal-content {
     animation: none;
-    transform: translateY(30px) scale(0.94);
-    transition: transform 0.22s ease;
+    transform: translateY(24px) scale(0.97);
+    will-change: transform;
+    transition: transform 0.26s ease-in;
 }
 .leaderboard-overlay.active .leaderboard-panel, .profile-overlay.active .profile-panel, .dl-overlay.active .dl-panel,
 .confirm-overlay.active .confirm-card, #photo-source-modal.active .modal-content {
     transform: none;
-    transition: transform 0.5s var(--spring);
+    transition: transform 0.55s var(--glide);
 }
 @starting-style {
     .leaderboard-overlay.active, .profile-overlay.active, .dl-overlay.active, .confirm-overlay.active, #photo-source-modal.active { opacity: 0; }

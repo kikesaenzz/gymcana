@@ -37,9 +37,9 @@
     --btn-h-sm: 38px;
     --btn-font: 600 0.92rem/1 var(--font-ui);
 
-    /* Movimiento: entrar con un leve rebote, salir rápido */
-    --spring: cubic-bezier(0.3, 1.35, 0.45, 1);
-    --glide: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Movimiento: la curva de iOS para superficies; el rebote, solo en botones */
+    --spring: cubic-bezier(0.3, 1.25, 0.45, 1);
+    --glide: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }

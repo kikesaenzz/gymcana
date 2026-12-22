@@ -34,11 +34,6 @@
 </head>
 <body>
     <div id="app-bg"></div>
-    <!-- Luces ambientales: brillos lentos de fondo, siempre en movimiento -->
-    <div id="ambient-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <!-- Toques de luz que se encienden solos -->
-    <div id="light-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="mouse-glow"></div>
 
     <!-- Solo visible en la boda de ejemplo (/boda/demo) -->
     <div class="demo-bar" id="demo-bar" hidden>
@@ -365,41 +360,6 @@
     <script src="demo.js"></script>
     <script src="app.js"></script>
     <script>
-        (function() {
-            const glow = document.getElementById('mouse-glow');
-            let mx = 0, my = 0, gx = 0, gy = 0;
-            let raf;
-            let first = true;
-
-            document.addEventListener('mousemove', function(e) {
-                mx = e.clientX;
-                my = e.clientY;
-                if (first) { gx = mx; gy = my; first = false; }
-                if (!raf) {
-                    raf = requestAnimationFrame(function update() {
-                        gx += (mx - gx) * 0.4;
-                        gy += (my - gy) * 0.4;
-                        glow.style.left = gx + 'px';
-                        glow.style.top = gy + 'px';
-                        if (Math.abs(mx - gx) < 0.5 && Math.abs(my - gy) < 0.5) {
-                            raf = null;
-                            return;
-                        }
-                        raf = requestAnimationFrame(update);
-                    });
-                }
-            });
-
-            document.addEventListener('mouseleave', function() {
-                glow.style.opacity = '0';
-                if (raf) { cancelAnimationFrame(raf); raf = null; }
-            });
-
-            document.addEventListener('mouseenter', function() {
-                glow.style.opacity = '1';
-            });
-        })();
-
         // Modal cámara/galería
         var modal = document.createElement('div');
         modal.id = 'photo-source-modal';
