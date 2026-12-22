@@ -19,7 +19,10 @@ const flotante = (function () {
         if (!actual) return;
         const { boton, panel } = actual;
         actual = null;
-        panel.remove();
+        panel.inert = true;
+        const salida = sinMovimiento() ? null : panel.animate({ opacity: 0, transform: 'scale(0.97)' }, { duration: 140, easing: 'ease-in', fill: 'forwards' });
+        if (salida) salida.onfinish = () => panel.remove();
+        else panel.remove();
         boton.setAttribute('aria-expanded', 'false');
         if (devolverFoco) boton.focus();
     }

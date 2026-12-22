@@ -8,7 +8,10 @@
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/gestion.css">
 <link rel="stylesheet" href="/botones.css">
+<link rel="stylesheet" href="/movimiento.css">
+<script src="/movimiento.js"></script>
 <script src="/botones.js" defer></script>
+<script>if (/[?&]key=./.test(location.search)) document.documentElement.classList.add('cargando');</script>
 </head>
 <body>
 
@@ -157,20 +160,33 @@ const editorRetos = crearEditorRetos(document.getElementById('challenges-editor'
 // ── ACCESS ────────────────────────────────────────────────────────────
 document.getElementById('gate-key').addEventListener('keydown', e => { if (e.key === 'Enter') checkAccess(); });
 
+function rechazar(texto) {
+    document.documentElement.classList.remove('cargando');
+    document.getElementById('gate-error').textContent = texto;
+    negar(document.querySelector('.gate-box'));
+}
+
 async function checkAccess() {
+    const soltar = ocupado(document.querySelector('.gate-box .btn'), 'Entrando…');
+    try { await abrirBoda(); }
+    catch (e) { rechazar('No se pudo conectar. Inténtalo de nuevo.'); }
+    finally { soltar(); }
+}
+
+async function abrirBoda() {
     const keyInput = document.getElementById('gate-key').value.trim();
     if (!EVENT_ID) {
-        document.getElementById('gate-error').textContent = 'Enlace inválido (falta el evento).';
+        rechazar('Enlace inválido (falta el evento).');
         return;
     }
     const key = CLIENT_KEY || keyInput;
     const res = await fetch(`/api/client?event=${encodeURIComponent(EVENT_ID)}&key=${encodeURIComponent(key)}`);
     if (res.status === 401 || res.status === 404) {
-        document.getElementById('gate-error').textContent = 'Clave incorrecta o evento no encontrado.';
+        rechazar('Clave incorrecta o evento no encontrado.');
         return;
     }
     if (!res.ok) {
-        document.getElementById('gate-error').textContent = 'Error de servidor. Inténtalo de nuevo.';
+        rechazar('Error de servidor. Inténtalo de nuevo.');
         return;
     }
     cfg = await res.json();
@@ -183,7 +199,7 @@ function getKey() {
 }
 
 // Auto-access if key in URL
-if (EVENT_ID && CLIENT_KEY) {
+if (CLIENT_KEY) {
     checkAccess();
 } else if (EVENT_ID) {
     const saved = sessionStorage.getItem('clientKey_' + EVENT_ID);
@@ -211,8 +227,11 @@ function initEditor(c) {
     editorRetos.cargar(currentChallenges);
     pestanas.abrir('info');
 
-    document.getElementById('screen-gate').style.display = 'none';
-    document.getElementById('screen-editor').style.display = 'flex';
+    cambiarVista(() => {
+        document.documentElement.classList.remove('cargando');
+        document.getElementById('screen-gate').style.display = 'none';
+        document.getElementById('screen-editor').style.display = 'flex';
+    });
     vistaPrevia.abrir(EVENT_ID);
 }
 
@@ -229,16 +248,14 @@ async function saveAll() {
         challenges: currentChallenges,
     };
     const btn = document.querySelector('.editor-header .btn-primary');
-    btn.disabled = true;
-    btn.textContent = 'Guardando…';
+    const soltar = ocupado(btn, 'Guardando…');
     const key = getKey();
     const res = await fetch(`/api/client?event=${encodeURIComponent(EVENT_ID)}&key=${encodeURIComponent(key)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-    });
-    btn.disabled = false;
-    btn.textContent = 'Guardar cambios';
+    }).catch(() => ({ ok: false }));
+    soltar();
     if (!res.ok) { showToast('Error al guardar. Inténtalo de nuevo.', 'error'); return; }
     cfg = await res.json();
     showToast('¡Cambios guardados!');

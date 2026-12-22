@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/gestion.css">
 <link rel="stylesheet" href="/botones.css">
+<link rel="stylesheet" href="/movimiento.css">
+<script src="/movimiento.js"></script>
 <script src="/botones.js" defer></script>
 </head>
 <body>
@@ -218,8 +220,7 @@ document.getElementById('admin-key-input').addEventListener('keydown', e => { if
 function logout() {
     adminKey = '';
     sessionStorage.removeItem('adminKey');
-    document.getElementById('screen-login').style.display = 'flex';
-    document.getElementById('screen-dashboard').style.display = 'none';
+    cambiarVista(() => mostrarPanel(false));
 }
 
 async function apiFetch(path, opts = {}) {
@@ -230,22 +231,34 @@ async function apiFetch(path, opts = {}) {
 }
 
 // ── EVENTS LIST ───────────────────────────────────────────────────────
+function mostrarPanel(dentro) {
+    document.getElementById('screen-login').style.display = dentro ? 'none' : 'flex';
+    document.getElementById('screen-dashboard').style.display = dentro ? 'flex' : 'none';
+}
+
+function rechazarAcceso(texto) {
+    mostrarPanel(false);
+    document.getElementById('login-error').textContent = texto;
+    negar(document.querySelector('.login-box'));
+}
+
 async function loadEvents() {
-    const res = await apiFetch('/api/admin?action=list');
-    if (res.status === 401) {
-        document.getElementById('login-error').textContent = 'Clave incorrecta.';
-        return;
+    const soltar = ocupado(document.querySelector('.login-box .btn'), 'Entrando…');
+    try {
+        const res = await apiFetch('/api/admin?action=list');
+        if (res.status === 401) { sessionStorage.removeItem('adminKey'); rechazarAcceso('Clave incorrecta.'); return; }
+        if (!res.ok) { rechazarAcceso('Error de servidor. Revisa que Vercel KV esté configurado.'); return; }
+        events = await res.json();
+        document.getElementById('login-error').textContent = '';
+        sessionStorage.setItem('adminKey', adminKey);
+        const yaDentro = document.getElementById('screen-dashboard').style.display === 'flex';
+        if (yaDentro) renderEvents();
+        else cambiarVista(() => { mostrarPanel(true); renderEvents(); });
+    } catch (e) {
+        rechazarAcceso('No se pudo conectar. Inténtalo de nuevo.');
+    } finally {
+        soltar();
     }
-    if (!res.ok) {
-        document.getElementById('login-error').textContent = 'Error de servidor. Revisa que Vercel KV esté configurado.';
-        return;
-    }
-    events = await res.json();
-    document.getElementById('login-error').textContent = '';
-    sessionStorage.setItem('adminKey', adminKey);
-    document.getElementById('screen-login').style.display = 'none';
-    document.getElementById('screen-dashboard').style.display = 'flex';
-    renderEvents();
 }
 
 function renderEvents() {
@@ -256,7 +269,7 @@ function renderEvents() {
     }
     events.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     grid.innerHTML = events.map(e => `
-        <div class="event-card" role="button" tabindex="0" onclick="openPanel('${e.slug}')" onkeydown="if(event.key==='Enter')this.click()">
+        <div class="event-card" data-slug="${esc(e.slug)}" role="button" tabindex="0" onclick="openPanel('${e.slug}')" onkeydown="if(event.key==='Enter')this.click()">
             <div class="event-card-icon" aria-hidden="true">${esc(initials(e.names || e.slug))}</div>
             <div class="event-card-info">
                 <h3>${esc(e.names || e.slug)}</h3>
@@ -276,8 +289,25 @@ function initials(names) {
 }
 
 // ── PANEL EDITOR ──────────────────────────────────────────────────────
+const fichaDe = (slug) => document.querySelector(`.event-card[data-slug="${CSS.escape(slug)}"]`);
+
+// La ficha de la boda y su editor comparten nombre durante el cambio:
+// el navegador convierte una en el otro
+function cambiarConFicha(slug, abrir) {
+    const poner = (nombre) => { const f = fichaDe(slug); if (f) f.style.viewTransitionName = nombre; };
+    if (abrir) poner('boda');
+    return cambiarVista(() => {
+        poner(abrir ? '' : 'boda');
+        document.getElementById('screen-dashboard').style.display = abrir ? 'none' : 'flex';
+        document.getElementById('screen-editor').style.display = abrir ? 'flex' : 'none';
+    }).finally(() => poner(''));
+}
+
 async function openPanel(slug) {
-    const res = await apiFetch(`/api/admin?action=get&event=${encodeURIComponent(slug)}`);
+    const ficha = fichaDe(slug);
+    if (ficha) ficha.classList.add('abriendo');
+    const res = await apiFetch(`/api/admin?action=get&event=${encodeURIComponent(slug)}`).catch(() => ({ ok: false }));
+    if (ficha) ficha.classList.remove('abriendo');
     if (!res.ok) { showToast('Error cargando el evento'); return; }
     currentEvent = await res.json();
     currentChallenges = JSON.parse(JSON.stringify(currentEvent.challenges || []));
@@ -299,17 +329,15 @@ async function openPanel(slug) {
     populateLinks(currentEvent);
     pestanas.abrir('info');
 
-    document.getElementById('screen-dashboard').style.display = 'none';
-    const editor = document.getElementById('screen-editor');
-    editor.style.display = 'flex';
+    cambiarConFicha(slug, true);
     vistaPrevia.abrir(currentEvent.slug);
 }
 
 function closeEditor() {
-    document.getElementById('screen-editor').style.display = 'none';
-    document.getElementById('screen-dashboard').style.display = 'flex';
-    vistaPrevia.cerrar();
+    if (!currentEvent) return;
+    const { slug } = currentEvent;
     currentEvent = null;
+    cambiarConFicha(slug, false).then(() => { if (!currentEvent) vistaPrevia.cerrar(); });
 }
 
 let pestanaActual = 'info';
@@ -369,7 +397,9 @@ async function saveEvent() {
         logo: currentEvent.logo || null,
         challenges: currentChallenges,
     };
-    const res = await apiFetch('/api/admin', { method: 'PUT', body: JSON.stringify(payload) });
+    const soltar = [...document.querySelectorAll('#screen-editor .btn-primary')].map(b => ocupado(b, 'Guardando…'));
+    const res = await apiFetch('/api/admin', { method: 'PUT', body: JSON.stringify(payload) }).catch(() => ({ ok: false }));
+    soltar.forEach(f => f());
     if (!res.ok) { showToast('Error guardando', 'error'); return; }
     const updated = await res.json();
     events = events.map(e => e.slug === updated.slug ? { ...e, ...updated } : e);
@@ -395,12 +425,12 @@ function openNewModal() {
     ponerFecha(document.getElementById('new-date'), '');
     document.getElementById('new-slug').value = '';
     showModalError('');
-    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('modal').classList.add('abierto');
     setTimeout(() => document.getElementById('new-names').focus(), 50);
 }
 
 function closeModal() {
-    document.getElementById('modal').style.display = 'none';
+    document.getElementById('modal').classList.remove('abierto');
 }
 
 function autoSlug() {
@@ -414,7 +444,7 @@ async function submitNewEvent() {
     const slug  = document.getElementById('new-slug').value.trim() || slugify(names);
     if (!names && !slug) { showModalError('Escribe los nombres primero'); return; }
     const btn = document.querySelector('#modal .btn-primary');
-    btn.disabled = true; btn.textContent = 'Creando…';
+    const soltar = ocupado(btn, 'Creando…');
     showModalError('');
     try {
         const res = await apiFetch('/api/admin', { method: 'POST', body: JSON.stringify({ names, date, slug }) });
@@ -432,7 +462,7 @@ async function submitNewEvent() {
     } catch (e) {
         showModalError('Error de red: ' + e.message);
     } finally {
-        btn.disabled = false; btn.textContent = 'Crear';
+        soltar();
     }
 }
 
@@ -500,7 +530,12 @@ crearCampoFecha(document.getElementById('f-date'));
 crearCampoColor(document.getElementById('f-accent'));
 crearLista(document.getElementById('f-font'));
 const saved = sessionStorage.getItem('adminKey');
-if (saved) { adminKey = saved; loadEvents(); }
+if (saved) {
+    adminKey = saved;
+    mostrarPanel(true);
+    document.getElementById('events-grid').innerHTML = siluetas(3, 'silueta-boda');
+    loadEvents();
+}
 </script>
 </body>
 </html>

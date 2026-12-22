@@ -174,7 +174,8 @@
 
     function paintEntryScreen() {
         if (state.completedChallenges.length >= CHALLENGES.length) showCompleteScreen();
-        else { renderCarousel(); navigateTo('challenges'); }
+        // Primero se cambia: medir el carrusel antes enseñaría un instante la bienvenida
+        else { navigateTo('challenges'); renderCarousel(); }
     }
 
     async function resumeSession(name) {
@@ -812,7 +813,13 @@
         let wheelSum = 0, wheelLast = 0, wheelStep = 0;
         track.addEventListener('wheel', (e) => {
             if (e.ctrlKey) return; // zoom del navegador
-            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stopCarouselMotion(); return; }
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                // El navegador desliza; al acabar el gesto se centra con suavidad
+                stopCarouselMotion();
+                track.classList.add('moving');
+                settleTimer = setTimeout(() => goToCard(centeredCardIndex(), true), 110);
+                return;
+            }
             e.preventDefault();
             const now = performance.now();
             if (now - wheelLast > 160) wheelSum = 0;
@@ -852,6 +859,7 @@
             if (e.pointerType === 'touch' || e.button !== 0) return; // el táctil ya desliza solo
             // Se detiene sin devolver el imán: si no, saltaría a la tarjeta más cercana
             cancelAnimationFrame(carouselFrame);
+            clearTimeout(settleTimer);
             carouselFrame = 0;
             carouselTarget = -1;
             carouselDragMoved = false;
@@ -881,12 +889,12 @@
             const dx = e.clientX - drag.x;
             const speed = e.timeStamp - drag.lastT < 80 ? drag.speed : 0;
             drag = null;
-            if (!carouselDragMoved) { goToCard(from); return; }
+            if (!carouselDragMoved) { goToCard(from, true); return; }
             // La inercia del gesto decide el destino y se conserva al soltar
             let target = cardIndexAt(track.scrollLeft + speed * 0.12);
             if (target === from && Math.abs(dx) > 50) target -= Math.sign(dx);
             carouselSpeed = speed;
-            goToCard(target);
+            goToCard(target, true);
         };
         track.addEventListener('pointerup', endDrag);
         track.addEventListener('pointercancel', endDrag);
@@ -1069,6 +1077,7 @@
     // Se mueve como un muelle sin rebote: si cambia el destino a mitad de
     // camino conserva la velocidad, así varias pulsaciones no dan tirones.
     const CAROUSEL_STIFFNESS = 11;
+    let settleTimer = 0; // espera a que termine el gesto del panel táctil
     let carouselFrame = 0;
     let carouselTarget = -1; // destino en curso; -1 si está parado
     let carouselSpeed = 0;   // px por segundo
@@ -1089,6 +1098,7 @@
     }
 
     function stopCarouselMotion() {
+        clearTimeout(settleTimer);
         cancelAnimationFrame(carouselFrame);
         carouselFrame = 0;
         carouselTarget = -1;
@@ -1102,7 +1112,9 @@
         paintCarousel();
     }
 
-    function goToCard(index) {
+    // soft: al soltar, el muelle empieza flojo y se va tensando, para que la
+    // tarjeta se pose en el centro en vez de salir disparada hacia él.
+    function goToCard(index, soft) {
         if (!carouselCards.length) return;
         const track = $('#carousel-track');
         const i = Math.max(0, Math.min(carouselCards.length - 1, index));
@@ -1113,17 +1125,21 @@
             return;
         }
         cancelAnimationFrame(carouselFrame);
+        clearTimeout(settleTimer);
         carouselTarget = i;
         track.classList.add('moving');
         let last = performance.now();
+        let elapsed = 0;
         const step = (now) => {
             const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
             last = now;
+            elapsed += dt;
+            const stiffness = soft ? 2.5 + 5.5 * Math.min(1, elapsed / 0.35) : CAROUSEL_STIFFNESS;
             const gap = pos - to;
-            const pull = carouselSpeed + CAROUSEL_STIFFNESS * gap;
-            const decay = Math.exp(-CAROUSEL_STIFFNESS * dt);
+            const pull = carouselSpeed + stiffness * gap;
+            const decay = Math.exp(-stiffness * dt);
             pos = to + (gap + pull * dt) * decay;
-            carouselSpeed = (carouselSpeed - CAROUSEL_STIFFNESS * pull * dt) * decay;
+            carouselSpeed = (carouselSpeed - stiffness * pull * dt) * decay;
             if (Math.abs(pos - to) < 0.5 && Math.abs(carouselSpeed) < 12) { jumpToCard(i); return; }
             track.scrollLeft = pos;
             paintCarousel(pos);
@@ -1806,7 +1822,7 @@
             renderPersonDropdown('party-dd', partyPhotos, partyFilter, onPartyFilterPick);
             renderPartyPage();
         } else {
-            grid.innerHTML = '<p class="party-loading">Cargando fotos…</p>';
+            grid.innerHTML = siluetas(12, 'silueta-foto');
             if (pager) pager.innerHTML = '';
         }
 
@@ -1963,6 +1979,37 @@
         }
         showLightboxPhoto();
         $('#photo-lightbox').classList.add('active');
+        growFromThumb();
+    }
+
+    // Miniatura pulsada: de ella sale la foto grande
+    let pressedThumb = null;
+    document.addEventListener('click', (e) => {
+        pressedThumb = e.target.closest('.party-photo, .gallery-item, .dl-item');
+    }, true);
+
+    function whenLightboxReady(run) {
+        const img = $('#lightbox-img');
+        const src = img.src;
+        if (sinMovimiento()) return;
+        img.decode().then(() => { if (img.src === src) run(img); }, () => {});
+    }
+
+    function growFromThumb() {
+        if (!pressedThumb) return;
+        const from = pressedThumb.getBoundingClientRect();
+        pressedThumb = null;
+        whenLightboxReady((img) => {
+            const w = img.offsetWidth, h = img.offsetHeight;
+            const to = { x: img.offsetLeft + w / 2, y: img.offsetTop + h / 2 };
+            // La miniatura es cuadrada: se recorta la foto a ese cuadrado y se abre
+            const side = Math.min(w, h);
+            const cut = `inset(${(h - side) / 2}px ${(w - side) / 2}px round 24px)`;
+            img.animate([
+                { translate: `${from.left + from.width / 2 - to.x}px ${from.top + from.height / 2 - to.y}px`, scale: from.width / side, clipPath: cut },
+                { translate: '0 0', scale: 1, clipPath: 'inset(0 round 12px)' }
+            ], { duration: 460, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+        });
     }
 
     function showLightboxPhoto() {
@@ -1989,6 +2036,10 @@
         if (lbPhotos.length < 2) return;
         lbIndex = (lbIndex + dir + lbPhotos.length) % lbPhotos.length;
         showLightboxPhoto();
+        whenLightboxReady((img) => img.animate(
+            [{ opacity: 0, translate: `${dir * 60}px 0` }, { opacity: 1, translate: '0 0' }],
+            { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+        ));
     }
 
     function closeLightbox() {
@@ -2082,7 +2133,7 @@
         let myPage = 1;
 
         if (loading) {
-            html = '<p class="lb-loading">Cargando clasificación…</p>';
+            html = siluetas(6, 'silueta-fila');
         } else if (error) {
             html = '<p class="lb-empty">No se pudo cargar la clasificación.</p>';
         } else if (!list || list.length === 0) {
@@ -2218,7 +2269,7 @@
         $('#profile-meta').textContent = 'Cargando…';
         $('#profile-bar-fill').style.width = '0%';
         $('#profile-photos-title').textContent = `Fotos de ${name}`;
-        photosBox.innerHTML = '<p class="lb-loading">Cargando fotos…</p>';
+        photosBox.innerHTML = siluetas(6, 'silueta-foto');
         modal.classList.add('active');
 
         try {
@@ -2305,6 +2356,9 @@
         toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
     }
 
+    // Se resuelve cuando la tipografía de la boda está lista
+    let headingFont = Promise.resolve();
+
     // ── EVENT CONFIG ─────────────────────────────────────────
     async function loadEventConfig() {
         try {
@@ -2347,8 +2401,13 @@
         const font = cfg.fontHeading;
         if (font) {
             document.documentElement.style.setProperty('--font-display', `'${font}', serif`);
-            if (font !== 'Bodoni Moda') {
+            if (font !== 'Bodoni Moda' && !document.querySelector(`link[data-font="${CSS.escape(font)}"]`)) {
                 const link = document.createElement('link');
+                link.dataset.font = font;
+                headingFont = new Promise(done => {
+                    link.onload = () => document.fonts.load(`600 1em '${font}'`).then(done, done);
+                    link.onerror = done;
+                });
                 link.rel = 'stylesheet';
                 link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@400;500;600&display=swap`;
                 document.head.appendChild(link);
@@ -2393,7 +2452,16 @@
 
     // ── BOOT ─────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', async function () {
-        await loadEventConfig();
+        // Se espera a la boda (con su tipografía) para enseñar ya la pantalla
+        // definitiva. Si la red tarda, se entra y los cambios llegan después.
+        const pause = (ms) => new Promise(done => setTimeout(done, ms));
+        let entered = false;
+        const config = loadEventConfig().then(() => {
+            if (entered && document.querySelector('#screen-challenges.active')) renderCarousel();
+        });
+        await Promise.race([config.then(() => Promise.race([headingFont, pause(700)])), pause(5000)]);
+        entered = true;
+        document.documentElement.classList.remove('cargando');
         init();
     });
 })();

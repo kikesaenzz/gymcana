@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/gestion.css">
 <link rel="stylesheet" href="/botones.css">
+<link rel="stylesheet" href="/movimiento.css">
+<script src="/movimiento.js"></script>
 <script src="/botones.js" defer></script>
 </head>
 <body>
@@ -114,7 +116,7 @@
             $('#tbody').innerHTML = '<tr><td colspan="4" class="empty">Todavía no hay invitados registrados.</td></tr>';
         } else {
             $('#tbody').innerHTML = users.map((u, i) => `
-                <tr>
+                <tr style="--i:${i}">
                     <td class="num">${i + 1}</td>
                     <td>${escapeHtml(u.name)}</td>
                     <td>${fmtDate(u.registered)}</td>
@@ -140,6 +142,7 @@
         $('main').hidden = true;
         $('#screen-login').hidden = false;
         $('#login-error').textContent = message;
+        if (message) negar($('#login-form'));
         $('#admin-key').focus();
     }
 
@@ -150,22 +153,30 @@
     });
 
     async function load() {
-        $('#tbody').innerHTML = '<tr><td colspan="4" class="empty">Cargando…</td></tr>';
+        const entrando = $('main').hidden && !sessionStorage.getItem('adminKey');
+        const soltar = ocupado($(entrando ? '#login-form button' : '#btn-reload'), entrando ? 'Entrando…' : 'Actualizando…');
+        if (!entrando) {
+            $('main').hidden = false;
+            $('#stats').innerHTML = siluetas(3, 'silueta-dato');
+            $('#tbody').innerHTML = `<tr><td colspan="4">${siluetas(1, 'silueta-texto')}</td></tr>`.repeat(5);
+        }
         try {
             const [uRes, pRes] = await Promise.all([fetch(api('/api/users'), { headers: { Authorization: `Bearer ${adminKey}` } }), fetch(api('/api/gallery'))]);
             if (uRes.status === 401) { showLogin(adminKey ? 'Clave incorrecta.' : ''); return; }
             if (!uRes.ok) throw new Error('users ' + uRes.status);
             sessionStorage.setItem('adminKey', adminKey);
-            $('#screen-login').hidden = true;
-            $('main').hidden = false;
             users = await uRes.json();
             photos = pRes.ok ? await pRes.json() : [];
             if (!Array.isArray(users)) users = [];
             if (!Array.isArray(photos)) photos = [];
-            render();
+            if (entrando) cambiarVista(() => { $('#screen-login').hidden = true; $('main').hidden = false; render(); });
+            else render();
         } catch (e) {
             if ($('main').hidden) { showLogin('No se pudo conectar. Inténtalo de nuevo.'); return; }
             $('#tbody').innerHTML = '<tr><td colspan="4" class="empty">Error cargando los datos.</td></tr>';
+            $('#stats').innerHTML = '';
+        } finally {
+            soltar();
         }
     }
 
