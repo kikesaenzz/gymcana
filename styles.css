@@ -3312,7 +3312,6 @@ body::before {
 
     /* Solo se acota la cabecera: el carrusel ocupa toda la pantalla
        para que las tarjetas no se corten en mitad del fondo */
-    .carousel-header { max-width: 860px; }
 
     .detail-body { max-width: 34rem; }
 
@@ -3339,81 +3338,6 @@ body::before {
         transition: none !important;
     }
     .lb-row.me { animation: none; }
-}
-
-/* ============================================================
-   CARRUSEL — de borde a borde, con foco en la tarjeta central
-   ============================================================ */
-.carousel-track-wrapper {
-    --card-w: min(72vw, 290px);
-    --card-gap: 0.75rem;
-    position: relative;
-    min-height: 0;
-}
-
-.carousel-track {
-    gap: var(--card-gap);
-    scroll-snap-type: x mandatory;
-    position: relative; /* offsetLeft de las tarjetas, relativo al track */
-    /* Margen lateral justo para poder centrar la primera y la última */
-    padding-left: calc(50% - var(--card-w) / 2);
-    padding-right: calc(50% - var(--card-w) / 2);
-}
-
-/* Durante arrastres y animaciones el imán estorba: provoca saltos */
-.carousel-track.moving { scroll-snap-type: none; }
-
-.carousel-card { flex: 0 0 var(--card-w); max-width: none; }
-
-.carousel-card,
-.carousel-card.current { transform: scale(0.94); }
-.carousel-card.completed,
-.carousel-card.locked { opacity: 0.6; }
-.carousel-card.centered { transform: none; opacity: 1; }
-.carousel-card.locked.centered { opacity: 0.8; }
-.carousel-card.completed .carousel-card-emoji { opacity: 0.9; }
-.carousel-card-number { color: rgba(255, 255, 255, 0.6); }
-.carousel-card-desc { color: rgba(255, 255, 255, 0.75); }
-
-.carousel-arrow {
-    position: absolute;
-    top: 50%;
-    z-index: 3;
-    width: 40px;
-    height: 40px;
-    margin-top: -20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    border: 1px solid var(--btn-border);
-    background: rgba(20, 15, 30, 0.5);
-    color: var(--white);
-    cursor: pointer;
-    transition: background 0.2s ease, opacity 0.25s ease;
-}
-/* A los lados de la tarjeta central, sobre el hueco con sus vecinas */
-.carousel-arrow-prev { right: calc(50% + var(--card-w) / 2 + var(--card-gap) / 2 - 20px); }
-.carousel-arrow-next { left: calc(50% + var(--card-w) / 2 + var(--card-gap) / 2 - 20px); }
-.carousel-arrow:hover { background: rgba(20, 15, 30, 0.75); }
-.carousel-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.carousel-arrow:disabled { opacity: 0; pointer-events: none; }
-
-/* En móvil se desliza con el dedo */
-@media (max-width: 539px), (pointer: coarse) {
-    .carousel-arrow { display: none; }
-}
-
-@media (max-width: 360px) {
-    .carousel-track-wrapper { --card-w: 80vw; }
-}
-
-@media (min-width: 540px) {
-    .carousel-track-wrapper { --card-w: 270px; --card-gap: 1.5rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .carousel-card { transition: none; }
 }
 
 /* ============================================================
@@ -3444,30 +3368,6 @@ body::before {
 .welcome-form input { padding: 0.65rem 1rem; font-size: 1rem; }
 .welcome-hint { padding: 0.45rem 0.8rem; margin-top: 0.7rem; border-radius: 14px; }
 
-/* Carrusel */
-.carousel-wrapper { padding-top: calc(0.6rem + var(--safe-top)); padding-bottom: calc(0.4rem + var(--safe-bottom)); }
-/* Barra flotante redondeada por los cuatro lados (antes: corte recto arriba) */
-.carousel-header {
-    width: calc(100% - 1.5rem);
-    margin: 0 auto 0.25rem;
-    padding: 0.35rem 0.6rem;
-    align-items: center;
-    background: rgba(20, 15, 30, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-}
-.carousel-user { margin-bottom: 0; gap: 0.5rem; }
-.carousel-avatar { width: 34px; height: 34px; }
-.carousel-username { font-size: 1.05rem; }
-.carousel-header-right { gap: 0.5rem; }
-.carousel-progress-text { font-size: 0.75rem; color: rgba(255, 255, 255, 0.75); }
-.carousel-track { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-.carousel-card { height: min(100%, 360px); min-height: 0; padding: 1.4rem 1.1rem; }
-.carousel-card-number,
-.carousel-card-status { top: 0.9rem; }
-.carousel-card-emoji { font-size: 3rem; margin-bottom: 0.6rem; }
-.carousel-card-title { font-size: 1.25rem; margin-bottom: 0.3rem; }
-.carousel-dots { padding: 0.6rem 0; }
 .btn-summary { width: fit-content; max-width: calc(100% - 2rem); min-height: 40px; margin: 0.3rem auto; padding: 0.5rem 1.1rem; font-size: 0.84rem; }
 
 /* Detalle del reto */
@@ -3543,7 +3443,6 @@ body::before {
 }
 
 @media (min-width: 900px) {
-    .carousel-header { max-width: 860px; }
     .party-gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .leaderboard-panel,
     .profile-panel { width: min(460px, 100%); }
@@ -3562,6 +3461,178 @@ body::before {
 .upload-icon { color: rgba(255, 255, 255, 0.8); }
 
 /* ============================================================
+   CARRUSEL — cada reto es una Polaroid
+   Papel opaco (sin backdrop-filter): se lee sobre cualquier fondo
+   y se desliza con más soltura
+   ============================================================ */
+.carousel-wrapper {
+    --card-w: min(72vw, 310px, 44vh);
+    --card-gap: 1.1rem;
+    max-width: none;
+    padding: calc(0.7rem + var(--safe-top)) 0 calc(0.7rem + var(--safe-bottom));
+}
+
+.carousel-header {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+.carousel-user { margin-bottom: 0; gap: 0.5rem; min-width: 0; }
+.carousel-avatar { width: 36px; height: 36px; color: var(--ink); }
+.carousel-username { font-size: 1.1rem; }
+.carousel-header-right { gap: 0.5rem; }
+.carousel-progress-text { font-size: 0.82rem; font-weight: 600; color: var(--white); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+
+/* Tarjetas y controles van juntos, centrados en el alto libre */
+.carousel-track-wrapper { flex: 0 0 auto; margin-top: auto; overflow: visible; }
+.carousel-track {
+    position: relative; /* offsetLeft de las tarjetas, relativo al track */
+    height: auto;
+    gap: var(--card-gap);
+    /* Margen lateral justo para poder centrar la primera y la última */
+    padding: 1.6rem calc(50% - var(--card-w) / 2) 2.2rem;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+}
+/* Durante arrastres y animaciones el imán estorba: provoca saltos */
+.carousel-track.moving { scroll-snap-type: none; }
+
+.carousel-card,
+.carousel-card.current,
+.carousel-card.completed,
+.carousel-card.locked {
+    flex: 0 0 var(--card-w);
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0.7rem 0.7rem 1.1rem;
+    justify-content: flex-start;
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(30, 12, 30, 0.28);
+    opacity: 1;
+    filter: brightness(0.93);
+    transform: scale(0.9);
+    transition: transform 0.35s var(--ease), filter 0.35s ease;
+}
+.carousel-card.centered {
+    filter: none;
+    transform: none;
+}
+.carousel-card:active:not(.locked) { transform: scale(0.98); }
+.carousel-card::before,
+.screen.active .carousel-card.current::after { content: none; }
+
+.carousel-card-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 5px;
+    background: linear-gradient(160deg, #fbe3e2, #e6daf0);
+}
+.carousel-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carousel-card-emoji,
+.carousel-card.completed .carousel-card-emoji { margin: 0; font-size: calc(var(--card-w) * 0.34); line-height: 1; opacity: 1; }
+.carousel-card.locked .carousel-card-photo { background: #ece4e6; }
+.carousel-card.locked .carousel-card-emoji { filter: grayscale(1); opacity: 0.45; }
+
+.carousel-card-status { top: 0.6rem; left: 0.6rem; }
+.carousel-card-number { top: 0.75rem; right: 0.7rem; font-size: 0.75rem; font-weight: 600; color: var(--ink); }
+.carousel-card.completed .carousel-card-number { color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75); }
+.carousel-card .status-badge { font-size: 0.75rem; padding: 0.3rem 0.65rem; backdrop-filter: none; }
+.carousel-card .status-badge.done { background: #2f7a4b; }
+.carousel-card .status-badge.active { background: var(--rose); }
+.carousel-card .status-badge.locked { padding: 0.4rem; color: #fff; background: rgba(43, 29, 42, 0.55); }
+
+.carousel-card-title { margin: 0.8rem 0 0.2rem; font-size: 1.3rem; line-height: 1.15; color: var(--ink); text-shadow: none; }
+.carousel-card-desc { min-height: 2.8em; max-width: none; font-size: 0.84rem; line-height: 1.4; color: var(--ink-soft); }
+
+/* Mismo papel en la entrada, el detalle del reto y el final */
+:root { --paper: #fffaf5; --ink: #2b1d2a; --ink-soft: #6b5766; 
+    /* Versión oscura del color elegido por la pareja, legible sobre papel */
+    --rose: color-mix(in srgb, var(--accent) 45%, #5a0a38); }
+
+.welcome-card,
+.detail-challenge-card,
+.complete-card {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(30, 12, 30, 0.3);
+}
+.welcome-card::before, .welcome-card::after,
+.detail-challenge-card::before, .detail-challenge-card::after,
+.complete-card::before, .complete-card::after { content: none; }
+.welcome-title, .detail-title, .complete-title { color: var(--ink); text-shadow: none; }
+.welcome-subtitle, .stat-value, .complete-icon { color: var(--rose); text-shadow: none; }
+.welcome-desc, .welcome-hint, .detail-description,
+.complete-subtitle, .complete-thanks, .stat-label { color: var(--ink-soft); text-shadow: none; }
+.welcome-hint { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.welcome-form input,
+.welcome-form input:focus { color: var(--ink); background: #fff; border: 1px solid #c9b6bf; box-shadow: none; }
+.welcome-form input:focus { border-color: var(--rose); outline: 2px solid rgba(163, 51, 94, 0.25); }
+.welcome-form input::placeholder { color: #85717e; }
+.tip-tag { font-size: 0.75rem; color: var(--rose); background: #fbe6ea; border: 0; }
+
+/* La acción principal destaca; apagada sigue siendo legible */
+.btn-primary { color: #fff; background: var(--rose); border-color: transparent; }
+.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--rose) 85%, #000); border-color: transparent; }
+.btn-primary:disabled { color: #6b5766; background: #eadfe2; border-color: transparent; opacity: 1; }
+.upload-area { background: rgba(33, 20, 42, 0.5); border-radius: 12px; }
+
+/* Flechas y puntos, bajo la tarjeta */
+.carousel-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-bottom: auto;
+}
+.carousel-dots { padding: 0.75rem 0; }
+.carousel-dot { background: rgba(255, 255, 255, 0.55); }
+.carousel-dot.active { background: #fff; box-shadow: none; }
+.carousel-arrow {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 4px 14px rgba(30, 12, 30, 0.25);
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.carousel-arrow:hover { transform: scale(1.07); }
+.carousel-arrow:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+.carousel-arrow:disabled { opacity: 0.35; pointer-events: none; }
+
+/* En móvil se desliza con el dedo */
+@media (max-width: 539px), (pointer: coarse) {
+    .carousel-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .carousel-card { transition: none; }
+}
+
+/* ============================================================
    BODA DE EJEMPLO — barra fija que la identifica como demo
    ============================================================ */
 .demo-bar {
@@ -3576,8 +3647,8 @@ body::before {
     gap: 0.5rem;
     font-size: 0.8rem;
     line-height: 1.15;
-    color: #2a1520;
-    background: #ffd9e4;
+    color: rgba(255, 255, 255, 0.92);
+    background: #21142a;
 }
 .demo-tag {
     padding: 0.2rem 0.5rem;
@@ -3586,23 +3657,23 @@ body::before {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #fff;
-    background: #8e2f52;
+    color: #21142a;
+    background: #ffc4d6;
 }
 .demo-btn {
     flex-shrink: 0;
     min-height: 30px;
     padding: 0 0.7rem;
-    border: 1px solid rgba(142, 47, 82, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 999px;
     font: inherit;
     font-weight: 600;
-    color: #8e2f52;
+    color: #fff;
     background: transparent;
     cursor: pointer;
 }
-.demo-btn:hover { background: rgba(142, 47, 82, 0.12); }
-.demo-btn:focus-visible { outline: 2px solid #8e2f52; outline-offset: 1px; }
+.demo-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.demo-btn:focus-visible { outline: 2px solid #ffc4d6; outline-offset: 1px; }
 .is-demo { --safe-top-demo: calc(40px + var(--safe-top)); }
 .is-demo .screen { top: var(--safe-top-demo); --safe-top: 0px; }
 @media (max-width: 480px) {

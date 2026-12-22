@@ -907,6 +907,7 @@
             const isCompleted = state.completedChallenges.includes(challenge.id);
             const isCurrent = nextChallenge && nextChallenge.id === challenge.id;
             const isLocked = !isCompleted && !isCurrent;
+            const photo = isCompleted ? state.photos[challenge.id] : null;
 
             let statusHTML = '';
             if (isCompleted) {
@@ -920,9 +921,13 @@
             return `
                 <div class="carousel-card ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isLocked ? 'locked' : ''}"
                      data-id="${challenge.id}">
-                    <div class="carousel-card-number">${challenge.id} / ${total}</div>
-                    <div class="carousel-card-status">${statusHTML}</div>
-                    <div class="carousel-card-emoji">${challenge.emoji}</div>
+                    <div class="carousel-card-photo">
+                        ${photo && photo.url
+                            ? `<img src="${escapeHtml(thumbUrl(photo.url))}" alt="" draggable="false" decoding="async">`
+                            : `<div class="carousel-card-emoji">${challenge.emoji}</div>`}
+                        <div class="carousel-card-status">${statusHTML}</div>
+                        <div class="carousel-card-number">${challenge.id} / ${total}</div>
+                    </div>
                     <div class="carousel-card-title">${challenge.title}</div>
                     <div class="carousel-card-desc">${challenge.description}</div>
                 </div>
