@@ -69,7 +69,7 @@ html, body {
 #app-bg {
     position: fixed;
     inset: -20px;
-    background: url('./fondo2.jpg') center center / cover no-repeat;
+    background: var(--fondo, url('/fondo2.jpg')) center / cover no-repeat;
     z-index: 0;
     filter: blur(4px) saturate(1.2);
     transform: scale(1.03);
@@ -3615,3 +3615,4 @@ body::before { content: none; }
 .card-move span { padding: 0 4px; }
 .card-move button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; color: inherit; background: var(--fill); cursor: pointer; }
 .card-move button:disabled { opacity: 0.3; cursor: default; }
+.carousel-card-photo:has(.card-move) .carousel-card-number { top: 0.6rem; bottom: auto; }

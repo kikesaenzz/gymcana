@@ -7,12 +7,12 @@
    ============================================================ */
 :where(.btn, .back-btn, .actions button, .btn-primary, .btn-secondary, .btn-summary, .modal-btn, .lb-jump,
 .person-dd-btn, .demo-btn, .btn-back, .btn-trophy, .btn-logout, .btn-avatar, .btn-remove, .lightbox-close, .lb-nav,
-.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .lista-opcion, .fecha-titulo button,
+.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .opcion, .lista-opcion, .fecha-titulo button,
 .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item) { position: relative; }
 
 .btn, .back-btn, .actions button, .btn-primary, .btn-secondary, .btn-summary, .modal-btn, .lb-jump,
 .person-dd-btn, .demo-btn, .btn-back, .btn-trophy, .btn-logout, .btn-avatar, .btn-remove, .lightbox-close, .lb-nav,
-.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .lista-opcion, .fecha-titulo button,
+.pager-btn, .dl-view, .carousel-arrow, .card-move button, .carousel-user, .campo-boton, .reto-boton, .muestras button, .opcion, .lista-opcion, .fecha-titulo button,
 .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
     --luz: color-mix(in srgb, var(--accent) 75%, #fff);
     --subida: -2px;

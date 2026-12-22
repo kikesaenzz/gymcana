@@ -6,6 +6,8 @@
 //   crearCampoFecha(input)   ponerFecha(input, 'AAAA-MM-DD')
 //   crearLista(select)       ponerLista(select, valor)
 //   crearCampoColor(input)   ponerColor(input, '#rrggbb')
+//     con data-fondo admite además 'original', 'principal' (sigue al
+//     color de la boda) y '' (aún sin elegir, se ve el original)
 // ============================================================
 
 // ── PANEL FLOTANTE ───────────────────────────────────────────
@@ -305,8 +307,10 @@ const flotante = (function () {
     const COLORES = [
         ['#f2a4ba', 'Rosa'], ['#e07d7d', 'Coral'], ['#e8c07d', 'Dorado'], ['#b8956a', 'Arena'],
         ['#a8d8b9', 'Menta'], ['#8fa98a', 'Oliva'], ['#7dbde8', 'Cielo'], ['#9bb5d9', 'Azul lavanda'],
-        ['#c9a7e8', 'Lila'], ['#b5475f', 'Burdeos']
+        ['#c9a7e8', 'Lila'], ['#b5475f', 'Burdeos'], ['#7d5a86', 'Ciruela'], ['#b9b4bd', 'Gris perla']
     ];
+    const ARCOIRIS = 'conic-gradient(#f2a4ba, #e8c07d, #a8d8b9, #7dbde8, #c9a7e8, #f2a4ba)';
+    const ESPECIALES = { original: ['Colores originales', ARCOIRIS], principal: ['Color principal', 'var(--accent)'] };
     const VALIDO = /^#[0-9a-f]{6}$/i;
     const limitar = (n, max) => Math.max(0, Math.min(max, n));
 
@@ -329,14 +333,15 @@ const flotante = (function () {
     }
 
     window.ponerColor = function (input, valor) {
-        const hex = VALIDO.test(valor || '') ? valor.toLowerCase() : '#f2a4ba';
+        const hex = VALIDO.test(valor || '') ? valor.toLowerCase() : !('fondo' in input.dataset) ? '#f2a4ba' : ESPECIALES[valor] ? valor : '';
+        const especial = 'fondo' in input.dataset && !VALIDO.test(hex) ? ESPECIALES[hex || 'original'] : null;
         input.value = hex;
         const conocido = COLORES.find(([c]) => c === hex);
         const boton = input.botonColor;
-        boton.querySelector('i').style.background = hex;
-        boton.querySelector('span').textContent = conocido ? conocido[1] : 'Color a medida';
-        boton.querySelector('small').textContent = hex;
-        input.muestras.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === hex)));
+        boton.querySelector('i').style.background = especial ? especial[1] : hex;
+        boton.querySelector('span').textContent = especial ? especial[0] : conocido ? conocido[1] : 'Color a medida';
+        boton.querySelector('small').textContent = especial ? '' : hex;
+        input.muestras.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === (hex || 'original'))));
     };
 
     window.crearCampoColor = function (input) {
@@ -347,7 +352,9 @@ const flotante = (function () {
 
         const muestras = document.createElement('div');
         muestras.className = 'muestras';
-        muestras.innerHTML = COLORES.map(([c, n]) => `<button type="button" data-color="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('');
+        const especiales = 'fondo' in input.dataset
+            ? '<button type="button" class="muestra-original" data-color="original">Original</button><button type="button" class="muestra-principal" data-color="principal">Color principal</button>' : '';
+        muestras.innerHTML = especiales + COLORES.map(([c, n]) => `<button type="button" data-color="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('');
 
         const elegir = (hex) => {
             window.ponerColor(input, hex);
@@ -366,7 +373,8 @@ const flotante = (function () {
     };
 
     function mezclador(panel, inicial, elegir) {
-        const c = aHsv(inicial);
+        const deLaBoda = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        const c = aHsv([inicial, deLaBoda, '#f2a4ba'].find(v => VALIDO.test(v)));
         panel.innerHTML = `
             <div class="color-area" tabindex="0" role="application" aria-label="Intensidad y brillo; usa las flechas"><i></i></div>
             <input class="color-tono" type="range" min="0" max="359" aria-label="Tono">

@@ -11,6 +11,8 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── app.js            # Lógica: retos, cámara/galería, subida, galería y registro
 ├── botones.css/.js   # Efecto de los botones, común a todas las páginas
 ├── movimiento.css/.js # Cargas y cambios de vista de toda la web
+├── qr.js             # QR de la boda y tarjeta para imprimir
+├── qrcode.js         # Cálculo del QR (qrcode-generator 1.4.4, licencia MIT)
 ├── campos.js         # Campos de fecha, lista y color (/admin y /setup)
 ├── editor.js         # Pestañas, retos y vista previa (/admin y /setup)
 ├── demo.js           # Boda de ejemplo: datos ficticios, sin servidor
@@ -18,7 +20,7 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── config.js         # Configuración de Cloudinary (cloud name y upload preset)
 ├── anillos.png       # Favicon e imagen de los anillos en la bienvenida
 ├── invitados.html    # Página privada: lista de invitados + descarga Excel (CSV)
-├── fondo1-4.jpg      # Imágenes de fondo
+├── fondo1-12.jpg     # Imágenes de fondo
 └── api/
     ├── sync.js       # Fotos de un usuario (busca por etiqueta normalizada)
     ├── gallery.js    # Galería global: todas las fotos + quién las subió

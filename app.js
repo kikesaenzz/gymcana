@@ -2417,12 +2417,12 @@
         // Fondo
         const bgEl = document.getElementById('app-bg');
         if (bgEl) {
-            bgEl.style.backgroundImage = '';
-            if (cfg.bgImage) {
-                bgEl.style.backgroundImage = `url(${cfg.bgImage})`;
-            } else if (cfg.bgPreset && cfg.bgPreset !== 'fondo2') {
-                bgEl.style.backgroundImage = `url(${cfg.bgPreset}.jpg)`;
-            }
+            const image = cfg.bgImage || `/${/^fondo\d+$/.test(cfg.bgPreset) ? cfg.bgPreset : 'fondo2'}.jpg`;
+            const chosen = cfg.bgColor === 'principal' ? cfg.accentColor : cfg.bgColor;
+            const tint = /^#[0-9a-f]{6}$/i.test(chosen || '') ? chosen : '';
+            bgEl.style.setProperty('--fondo', `url("${new URL(image, location.origin).href}")`);
+            bgEl.style.setProperty('--tinte', tint || 'transparent');
+            bgEl.classList.toggle('tenido', !!tint);
         }
 
         // Mensaje de bienvenida
@@ -2438,6 +2438,7 @@
     }
 
     // ── PREVIEW postMessage (admin split-pane) ───────────────
+    let previewChallenges = '';
     window.addEventListener('message', function (e) {
         if (e.origin !== location.origin || !IS_PREVIEW) return;
         if (!e.data || e.data.type !== 'PREVIEW_CONFIG') return;
@@ -2447,6 +2448,11 @@
         // Se enseña la pantalla a la que afecta la pestaña abierta en el editor
         navigateTo(cfg.screen);
         if (!state.username) state.username = 'Invitado';
+        // Al mover un color llegan muchos avisos por segundo: las tarjetas solo
+        // se repintan si han cambiado los retos
+        const challenges = JSON.stringify(cfg.challenges);
+        if (challenges === previewChallenges) return;
+        previewChallenges = challenges;
         reorderCards(() => renderCarousel(cfg.focusId || (centered && centered.id)));
     });
 

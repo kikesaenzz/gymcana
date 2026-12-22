@@ -36,10 +36,11 @@
     <h1 id="editor-title">Vuestra Boda</h1>
     <button class="btn btn-primary btn-sm" onclick="saveAll()">Guardar cambios</button>
   </div>
-  <div class="panel-tabs" id="pestanas" role="tablist" style="--options:3">
+  <div class="panel-tabs" id="pestanas" role="tablist" style="--options:4">
     <button type="button" class="panel-tab" role="tab" data-pestana="info">Información</button>
     <button type="button" class="panel-tab" role="tab" data-pestana="design">Diseño</button>
     <button type="button" class="panel-tab" role="tab" data-pestana="challenges">Retos</button>
+    <button type="button" class="panel-tab" role="tab" data-pestana="qr">QR</button>
   </div>
   <div class="editor-scroll">
 
@@ -54,7 +55,7 @@
     <div class="tab-pane" id="tab-design">
       <div class="field">
         <label>Color principal</label>
-        <input id="e-accent" oninput="syncPreview()">
+        <input id="e-accent" oninput="cambiarColor()">
       </div>
       <div class="field">
         <label>Tipografía del título</label>
@@ -68,29 +69,16 @@
       </div>
       <div class="field">
         <label>Fondo de la aplicación</label>
-        <div class="bg-presets" id="bg-presets">
-          <div class="bg-preset" data-preset="fondo1" onclick="selectBg('fondo1')">
-            <img src="fondo1.jpg" alt="Fondo 1">
-            <span class="preset-label">Clásico</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo2" onclick="selectBg('fondo2')">
-            <img src="fondo2.jpg" alt="Fondo 2">
-            <span class="preset-label">Rosa</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo3" onclick="selectBg('fondo3')">
-            <img src="fondo3.jpg" alt="Fondo 3">
-            <span class="preset-label">Floral</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo4" onclick="selectBg('fondo4')">
-            <img src="fondo4.jpg" alt="Fondo 4">
-            <span class="preset-label">Oscuro</span>
-          </div>
-        </div>
+        <div class="bg-presets" id="bg-presets"></div>
         <div class="bg-upload">
           <label style="margin-bottom:5px">O sube vuestra propia foto</label>
           <input type="file" id="e-bg-upload" accept="image/*" onchange="handleBgUpload(this)">
           <p class="bg-upload-hint">Recomendado: foto horizontal, mínimo 1200×800 px</p>
         </div>
+      </div>
+      <div class="field">
+        <label>Color del fondo</label>
+        <input id="e-bgcolor" data-fondo oninput="mostrarFondo();syncPreview()">
       </div>
     </div>
 
@@ -101,11 +89,15 @@
       <button class="btn btn-secondary add-challenge-btn" onclick="editorRetos.anadir()">+ Añadir reto</button>
     </div>
 
+    <!-- QR -->
+    <div class="tab-pane" id="tab-qr"></div>
+
   </div><!-- /editor-scroll -->
   </div><!-- /editor-left -->
   <div class="editor-right-preview">
     <span class="preview-label">Vista previa en tiempo real</span>
     <iframe id="preview-iframe" src="about:blank" title="Vista previa de la gincana"></iframe>
+    <div class="qr-vista" id="qr-vista"></div>
     <div class="preview-device-toggle">
       <button type="button" class="preview-device-btn active" data-vista="escritorio">Escritorio</button>
       <button type="button" class="preview-device-btn" data-vista="movil">Móvil</button>
@@ -117,9 +109,12 @@
 
 <script src="/campos.js"></script>
 <script src="/editor.js"></script>
+<script src="/qrcode.js"></script>
+<script src="/qr.js"></script>
 <script>
 crearCampoFecha(document.getElementById('e-date'));
 crearCampoColor(document.getElementById('e-accent'));
+crearCampoColor(document.getElementById('e-bgcolor'));
 crearLista(document.getElementById('e-font'));
 const params = new URLSearchParams(location.search);
 const EVENT_ID = params.get('event') || '';
@@ -130,9 +125,28 @@ let currentBg = 'fondo2';
 let currentChallenges = [];
 let bgImageUrl = null;
 
+// Un QR impreso no se puede corregir: aunque se cree desde una versión de
+// prueba de Vercel, siempre lleva a la web oficial
+const ORIGEN_QR = location.hostname.endsWith('.vercel.app') ? 'https://gincana-boda.vercel.app' : location.origin;
+const editorQR = crearEditorQR({
+    panel: document.getElementById('tab-qr'),
+    vista: document.getElementById('qr-vista'),
+    avisar: (texto) => showToast(texto, 'error'),
+    leer: () => ({
+        slug: EVENT_ID,
+        enlace: `${ORIGEN_QR}/boda/${encodeURIComponent(EVENT_ID)}`,
+        nombres: document.getElementById('e-names').value.trim(),
+        fecha: document.getElementById('e-date').value,
+        fuente: document.getElementById('e-font').value,
+        fondo: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`,
+        tinte: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value)
+    })
+});
+
 let pestanaActual = 'info';
 const pestanas = crearPestanas(document.getElementById('pestanas'), (nombre) => {
     pestanaActual = nombre;
+    editorQR.ver(nombre === 'qr');
     syncPreview();
 });
 
@@ -144,6 +158,7 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
     }),
@@ -223,8 +238,12 @@ function initEditor(c) {
     ponerColor(document.getElementById('e-accent'), c.accentColor);
     ponerLista(document.getElementById('e-font'), c.fontHeading || 'Bodoni Moda');
 
-    renderBgPresets(currentBg);
+    ponerColor(document.getElementById('e-bgcolor'), c.bgColor);
+    fondos.olvidarFoto();
+    vestirEditor(document.getElementById('e-accent').value);
+    mostrarFondo();
     editorRetos.cargar(currentChallenges);
+    editorQR.cargar(c.qr);
     pestanas.abrir('info');
 
     cambiarVista(() => {
@@ -244,8 +263,10 @@ async function saveAll() {
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
+        qr: editorQR.valor(),
     };
     const btn = document.querySelector('.editor-header .btn-primary');
     const soltar = ocupado(btn, 'Guardando…');
@@ -262,17 +283,25 @@ async function saveAll() {
 }
 
 // ── DESIGN ────────────────────────────────────────────────────────────
-function renderBgPresets(active) {
-    document.querySelectorAll('.bg-preset').forEach(el => {
-        el.classList.toggle('selected', el.dataset.preset === active);
-    });
+const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, imagen }) => {
+    currentBg = preset;
+    bgImageUrl = imagen;
+    mostrarFondo();
+    syncPreview();
+});
+
+// El color principal se ve al momento en el editor y en la app. Si aún no se
+// ha elegido color para el fondo, el fondo lo acompaña.
+function cambiarColor() {
+    const fondo = document.getElementById('e-bgcolor');
+    if (!fondo.value) ponerColor(fondo, 'principal');
+    vestirEditor(document.getElementById('e-accent').value);
+    mostrarFondo();
+    syncPreview();
 }
 
-function selectBg(preset) {
-    currentBg = preset;
-    bgImageUrl = null;
-    renderBgPresets(preset);
-    syncPreview();
+function mostrarFondo() {
+    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value) });
 }
 
 async function handleBgUpload(input) {
@@ -290,7 +319,7 @@ async function handleBgUpload(input) {
     const json = await res.json();
     bgImageUrl = json.secure_url;
     currentBg = null;
-    document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('selected'));
+    mostrarFondo();
     hint.textContent = 'Imagen subida correctamente ✓';
     syncPreview();
 }

@@ -3,6 +3,7 @@
 //   crearPestanas(nav, alCambiar)            pestañas del panel
 //   crearVistaPrevia(marco, opciones)        la app con los cambios sin guardar
 //   crearEditorRetos(contenedor, opciones)   lista de retos
+//   crearFondos(contenedor, alElegir)        galería de fondos
 // ============================================================
 
 // Cada botón lleva data-pestana="x" y muestra el bloque #tab-x
@@ -191,5 +192,52 @@ window.crearEditorRetos = function (contenedor, { alCambiar, avisar }) {
             nueva.scrollIntoView({ behavior: 'smooth', block: 'center' });
             nueva.querySelector('[data-campo="title"]').select();
         }
+    };
+};
+
+// Cada fondo es /<id>.jpg. mostrar() recibe lo guardado en la boda; las
+// miniaturas se tiñen igual que se verá en la app (clase .tenido).
+// Viste el editor con los colores de la boda; sin color, los de siempre
+window.vestirEditor = function (color) {
+    const raiz = document.documentElement.style;
+    if (color) { raiz.setProperty('--accent', color); return; }
+    ['--accent', '--tinte', '--fondo'].forEach(p => raiz.removeProperty(p));
+};
+
+// 'principal' es el color de la boda; 'original' o vacío, sin teñir
+window.colorDeFondo = (valor, principal) => valor === 'principal' ? principal : /^#/.test(valor) ? valor : '';
+
+window.crearFondos = function (contenedor, alElegir) {
+    const FONDOS = [
+        ['fondo2', 'Acuarela floral'], ['fondo12', 'Pétalos'], ['fondo5', 'Seda'], ['fondo11', 'Eucalipto'],
+        ['fondo6', 'Acuarela'], ['fondo7', 'Mármol'], ['fondo9', 'Atardecer'], ['fondo8', 'Luces'],
+        ['fondo10', 'Mar'], ['fondo1', 'Lirio'], ['fondo3', 'Amapola'], ['fondo4', 'Bosque']
+    ];
+    const ficha = (id, nombre) => `<button type="button" class="bg-preset" data-fondo="${id}"><i class="fondo-muestra"></i><span class="preset-label">${nombre}</span></button>`;
+    contenedor.innerHTML = ficha('foto', 'Vuestra foto') + FONDOS.map(([id, nombre]) => ficha(id, nombre)).join('');
+    const fichas = [...contenedor.children];
+    const imagenDe = (el, url) => el.firstElementChild.style.setProperty('--fondo', `url("${new URL(url, location.origin).href}")`);
+    fichas.slice(1).forEach(el => imagenDe(el, `/${el.dataset.fondo}.jpg`));
+
+    let foto = null; // última foto propia: se puede volver a ella
+    contenedor.addEventListener('click', (ev) => {
+        const el = ev.target.closest('[data-fondo]');
+        if (!el) return;
+        alElegir(el.dataset.fondo === 'foto' ? { preset: null, imagen: foto } : { preset: el.dataset.fondo, imagen: null });
+    });
+
+    return {
+        mostrar({ preset, imagen, color }) {
+            if (imagen) { foto = imagen; imagenDe(fichas[0], imagen); }
+            fichas[0].hidden = !foto;
+            const elegido = imagen ? 'foto' : preset || 'fondo2';
+            fichas.forEach(el => el.setAttribute('aria-pressed', String(el.dataset.fondo === elegido)));
+            contenedor.classList.toggle('tenido', !!color);
+            // En la raíz: también se tiñe el fondo del propio editor
+            const raiz = document.documentElement.style;
+            raiz.setProperty('--tinte', color || 'transparent');
+            raiz.setProperty('--fondo', `url("${new URL(imagen || `/${elegido}.jpg`, location.origin).href}")`);
+        },
+        olvidarFoto() { foto = null; }
     };
 };
