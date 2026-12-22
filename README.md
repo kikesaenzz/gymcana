@@ -25,7 +25,7 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ## Cómo funciona
 
 - **Nombres normalizados**: el nombre se guarda en minúsculas y sin acentos para etiquetas, carpeta y sincronización, de modo que "Ana", "ana" y "ANA" son el mismo invitado (en pantalla se muestra el nombre original).
-- **Registro de invitados**: al pulsar "Empezar" se llama a `POST /api/register`; cada invitado tiene su fichero en Cloudinary (`gymkana-boda/registry/<nombre>`). La lista está en `invitados.html` (URL privada, sin enlace desde la web).
+- **Registro de invitados**: al pulsar "Empezar" se llama a `POST /api/register`; cada invitado tiene su fichero en Cloudinary (`gymkana-boda/registry/<nombre>`). La lista completa está en `invitados.html` y pide la clave de administración (`ADMIN_KEY`). Sin clave, `/api/users` solo responde si un nombre concreto ya está registrado (`?name=`).
 - **Subida de fotos**: directamente desde el navegador a [Cloudinary](https://cloudinary.com) (preset *unsigned*), etiquetadas con el nombre normalizado y el número de reto; el contexto guarda el nombre original para mostrarlo en la galería.
 - **Progreso**: se guarda en `localStorage` y se sincroniza con `/api/sync?username=...` para recuperar las fotos ya enviadas desde cualquier dispositivo.
 - **Galería de la fiesta**: al terminar los 14 retos se muestra la galería global (`GET /api/gallery`) con todas las fotos, paginadas (12 por página) y quién las subió.

@@ -421,14 +421,16 @@
             // la misma persona antes de continuar, con un mensaje
             // integrado en la app (sin diálogos del navegador).
             try {
-                const [uRes, gRes] = await Promise.all([api(apiUrl('/api/users')), api(apiUrl('/api/gallery'))]);
-                const users = uRes.ok ? await uRes.json() : [];
+                const [uRes, gRes] = await Promise.all([
+                    api(apiUrl('/api/users', { name })),
+                    api(apiUrl('/api/gallery'))
+                ]);
+                const registered = uRes.ok ? (await uRes.json()).taken : false;
                 const photos = gRes.ok ? await gRes.json() : [];
                 const taken = new Set();
-                (Array.isArray(users) ? users : []).forEach(u => { if (u && u.name) taken.add(normalizeName(u.name)); });
                 (Array.isArray(photos) ? photos : []).forEach(p => { if (p && p.user) taken.add(normalizeName(p.user)); });
 
-                if (taken.has(key)) {
+                if (registered || taken.has(key)) {
                     const ok = await showNameConfirm(name);
                     if (!ok) {
                         delete btnStart.dataset.busy;
@@ -1909,11 +1911,12 @@
         const cached = !!lbList;
         renderLeaderboard(!cached, false, false);
         try {
-            const [uRes, gRes] = await Promise.all([api(apiUrl('/api/users')), api(apiUrl('/api/gallery'))]);
-            const users = uRes.ok ? await uRes.json() : [];
+            // La lista de invitados es privada: participan quienes ya han
+            // subido alguna foto y quien está usando este dispositivo
+            const gRes = await api(apiUrl('/api/gallery'));
             const photos = gRes.ok ? await gRes.json() : [];
             lbList = buildRanking(
-                Array.isArray(users) ? users : [],
+                state.username ? [{ name: state.username }] : [],
                 Array.isArray(photos) ? photos : []
             );
             // Siempre se arranca en el Top 1: el salto a tu puesto se

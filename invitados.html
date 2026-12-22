@@ -10,7 +10,16 @@
 <link rel="stylesheet" href="/gestion.css">
 </head>
 <body>
-<main>
+<div id="screen-login" hidden>
+    <form class="login-box" id="login-form">
+        <h1>Lista de invitados</h1>
+        <p>Entra con la clave de administración</p>
+        <input type="password" id="admin-key" placeholder="Clave de administración" aria-label="Clave de administración" autocomplete="current-password" required>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+        <p class="login-error" id="login-error" role="alert"></p>
+    </form>
+</div>
+<main hidden>
     <h1>Invitados registrados</h1>
     <p class="muted">Quién se ha registrado y cuántas fotos ha subido.</p>
     <p class="muted" id="event-label"></p>
@@ -40,7 +49,7 @@
 
     <p class="muted" id="status"></p>
 
-    <p class="note">Esta página no está enlazada desde la web principal. No compartas esta URL: cualquiera con ella puede ver la lista de invitados.</p>
+    <p class="note">Esta lista solo se abre con la clave de administración. No la compartas.</p>
 </main>
 
 <script>
@@ -119,16 +128,41 @@
             : '';
     }
 
+    // La misma clave (y la misma sesión) que /admin
+    let adminKey = sessionStorage.getItem('adminKey') || '';
+
+    function showLogin(message) {
+        sessionStorage.removeItem('adminKey');
+        users = [];
+        photos = [];
+        $('main').hidden = true;
+        $('#screen-login').hidden = false;
+        $('#login-error').textContent = message;
+        $('#admin-key').focus();
+    }
+
+    $('#login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        adminKey = $('#admin-key').value.trim();
+        load();
+    });
+
     async function load() {
         $('#tbody').innerHTML = '<tr><td colspan="4" class="empty">Cargando…</td></tr>';
         try {
-            const [uRes, pRes] = await Promise.all([fetch(api('/api/users')), fetch(api('/api/gallery'))]);
-            users = uRes.ok ? await uRes.json() : [];
+            const [uRes, pRes] = await Promise.all([fetch(api('/api/users'), { headers: { Authorization: `Bearer ${adminKey}` } }), fetch(api('/api/gallery'))]);
+            if (uRes.status === 401) { showLogin(adminKey ? 'Clave incorrecta.' : ''); return; }
+            if (!uRes.ok) throw new Error('users ' + uRes.status);
+            sessionStorage.setItem('adminKey', adminKey);
+            $('#screen-login').hidden = true;
+            $('main').hidden = false;
+            users = await uRes.json();
             photos = pRes.ok ? await pRes.json() : [];
             if (!Array.isArray(users)) users = [];
             if (!Array.isArray(photos)) photos = [];
             render();
         } catch (e) {
+            if ($('main').hidden) { showLogin('No se pudo conectar. Inténtalo de nuevo.'); return; }
             $('#tbody').innerHTML = '<tr><td colspan="4" class="empty">Error cargando los datos.</td></tr>';
         }
     }
@@ -158,7 +192,8 @@
 
     $('#btn-csv').addEventListener('click', downloadCsv);
     $('#btn-reload').addEventListener('click', load);
-    load();
+    if (adminKey) load();
+    else showLogin('');
 </script>
 </body>
 </html>

@@ -51,13 +51,6 @@ window.GincanaDemo = (function () {
         return photos;
     }
 
-    function users() {
-        const list = GUESTS.map(([name], i) => ({ name, key: name.toLowerCase(), registered: minutesAgo(240 - i * 7) }));
-        const me = getVisitor();
-        if (me && me.username) list.push({ name: me.username, key: me.username.toLowerCase(), registered: minutesAgo(2) });
-        return list;
-    }
-
     function startingPhotos() {
         const resources = [];
         for (let i = 1; i <= VISITOR_START; i++) {
@@ -68,7 +61,7 @@ window.GincanaDemo = (function () {
 
     const ROUTES = {
         '/api/config': () => CONFIG,
-        '/api/users': users,
+        '/api/users': () => ({ taken: false }),
         '/api/gallery': gallery,
         '/api/sync': startingPhotos,
         '/api/register': () => ({ ok: true })
