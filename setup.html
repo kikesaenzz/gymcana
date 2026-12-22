@@ -54,7 +54,7 @@
     <div class="tab-pane" id="tab-design">
       <div class="field">
         <label>Color principal</label>
-        <input id="e-accent" oninput="syncPreview()">
+        <input id="e-accent" oninput="cambiarColor()">
       </div>
       <div class="field">
         <label>Tipografía del título</label>
@@ -68,29 +68,16 @@
       </div>
       <div class="field">
         <label>Fondo de la aplicación</label>
-        <div class="bg-presets" id="bg-presets">
-          <div class="bg-preset" data-preset="fondo1" onclick="selectBg('fondo1')">
-            <img src="fondo1.jpg" alt="Fondo 1">
-            <span class="preset-label">Clásico</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo2" onclick="selectBg('fondo2')">
-            <img src="fondo2.jpg" alt="Fondo 2">
-            <span class="preset-label">Rosa</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo3" onclick="selectBg('fondo3')">
-            <img src="fondo3.jpg" alt="Fondo 3">
-            <span class="preset-label">Floral</span>
-          </div>
-          <div class="bg-preset" data-preset="fondo4" onclick="selectBg('fondo4')">
-            <img src="fondo4.jpg" alt="Fondo 4">
-            <span class="preset-label">Oscuro</span>
-          </div>
-        </div>
+        <div class="bg-presets" id="bg-presets"></div>
         <div class="bg-upload">
           <label style="margin-bottom:5px">O sube vuestra propia foto</label>
           <input type="file" id="e-bg-upload" accept="image/*" onchange="handleBgUpload(this)">
           <p class="bg-upload-hint">Recomendado: foto horizontal, mínimo 1200×800 px</p>
         </div>
+      </div>
+      <div class="field">
+        <label>Color del fondo</label>
+        <input id="e-bgcolor" data-fondo oninput="mostrarFondo();syncPreview()">
       </div>
     </div>
 
@@ -120,6 +107,7 @@
 <script>
 crearCampoFecha(document.getElementById('e-date'));
 crearCampoColor(document.getElementById('e-accent'));
+crearCampoColor(document.getElementById('e-bgcolor'));
 crearLista(document.getElementById('e-font'));
 const params = new URLSearchParams(location.search);
 const EVENT_ID = params.get('event') || '';
@@ -144,6 +132,7 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
     }),
@@ -223,7 +212,10 @@ function initEditor(c) {
     ponerColor(document.getElementById('e-accent'), c.accentColor);
     ponerLista(document.getElementById('e-font'), c.fontHeading || 'Bodoni Moda');
 
-    renderBgPresets(currentBg);
+    ponerColor(document.getElementById('e-bgcolor'), c.bgColor);
+    fondos.olvidarFoto();
+    vestirEditor(document.getElementById('e-accent').value);
+    mostrarFondo();
     editorRetos.cargar(currentChallenges);
     pestanas.abrir('info');
 
@@ -244,6 +236,7 @@ async function saveAll() {
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
     };
@@ -262,17 +255,25 @@ async function saveAll() {
 }
 
 // ── DESIGN ────────────────────────────────────────────────────────────
-function renderBgPresets(active) {
-    document.querySelectorAll('.bg-preset').forEach(el => {
-        el.classList.toggle('selected', el.dataset.preset === active);
-    });
+const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, imagen }) => {
+    currentBg = preset;
+    bgImageUrl = imagen;
+    mostrarFondo();
+    syncPreview();
+});
+
+// El color principal se ve al momento en el editor y en la app. Si aún no se
+// ha elegido color para el fondo, el fondo lo acompaña.
+function cambiarColor() {
+    const fondo = document.getElementById('e-bgcolor');
+    if (!fondo.value) ponerColor(fondo, 'principal');
+    vestirEditor(document.getElementById('e-accent').value);
+    mostrarFondo();
+    syncPreview();
 }
 
-function selectBg(preset) {
-    currentBg = preset;
-    bgImageUrl = null;
-    renderBgPresets(preset);
-    syncPreview();
+function mostrarFondo() {
+    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value) });
 }
 
 async function handleBgUpload(input) {
@@ -290,7 +291,7 @@ async function handleBgUpload(input) {
     const json = await res.json();
     bgImageUrl = json.secure_url;
     currentBg = null;
-    document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('selected'));
+    mostrarFondo();
     hint.textContent = 'Imagen subida correctamente ✓';
     syncPreview();
 }

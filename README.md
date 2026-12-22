@@ -18,7 +18,7 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── config.js         # Configuración de Cloudinary (cloud name y upload preset)
 ├── anillos.png       # Favicon e imagen de los anillos en la bienvenida
 ├── invitados.html    # Página privada: lista de invitados + descarga Excel (CSV)
-├── fondo1-4.jpg      # Imágenes de fondo
+├── fondo1-12.jpg     # Imágenes de fondo
 └── api/
     ├── sync.js       # Fotos de un usuario (busca por etiqueta normalizada)
     ├── gallery.js    # Galería global: todas las fotos + quién las subió

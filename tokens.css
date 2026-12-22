@@ -5,7 +5,7 @@
 :root {
     --accent: #f2a4ba;
     /* Versión oscura del color elegido: botones y enlaces legibles */
-    --tint: color-mix(in srgb, var(--accent) 45%, #5a0a38);
+    --tint: color-mix(in oklab, var(--accent) 55%, #000);
 
     --ink: #1d1a22;
     --ink-soft: #514b58;
@@ -42,4 +42,16 @@
     --glide: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
+/* Donde se puede, el oscuro mantiene el tono exacto y siempre contrasta con blanco */
+@supports (color: oklch(from red l c h)) {
+    :root { --tint: oklch(from var(--accent) min(l, 0.5) calc(c * 1.25) h); }
+}
+
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Fondo teñido: conserva luces y sombras de la imagen y toma el tono del
+   color elegido. Lo usan la app (#app-bg) y las miniaturas del editor. */
+#app-bg.tenido, .tenido .fondo-muestra {
+    background-image: linear-gradient(var(--tinte), var(--tinte)), var(--fondo);
+    background-blend-mode: color, normal;
+}

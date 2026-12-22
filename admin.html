@@ -82,7 +82,7 @@
       <div class="tab-pane" id="tab-design">
         <div class="field">
           <label>Color principal</label>
-          <input id="f-accent" oninput="syncPreview()">
+          <input id="f-accent" oninput="cambiarColor()">
         </div>
         <div class="field">
           <label>Tipografía del título</label>
@@ -97,12 +97,11 @@
         </div>
         <div class="field">
           <label>Fondo</label>
-          <div class="bg-presets" id="bg-presets">
-            <div class="bg-preset" data-preset="fondo1" onclick="selectBg('fondo1')"><img src="fondo1.jpg" alt="Fondo 1"></div>
-            <div class="bg-preset" data-preset="fondo2" onclick="selectBg('fondo2')"><img src="fondo2.jpg" alt="Fondo 2"></div>
-            <div class="bg-preset" data-preset="fondo3" onclick="selectBg('fondo3')"><img src="fondo3.jpg" alt="Fondo 3"></div>
-            <div class="bg-preset" data-preset="fondo4" onclick="selectBg('fondo4')"><img src="fondo4.jpg" alt="Fondo 4"></div>
-          </div>
+          <div class="bg-presets" id="bg-presets"></div>
+        </div>
+        <div class="field">
+          <label>Color del fondo</label>
+          <input id="f-bgcolor" data-fondo oninput="mostrarFondo();syncPreview()">
         </div>
       </div>
 
@@ -324,7 +323,10 @@ async function openPanel(slug) {
     ponerLista(document.getElementById('f-font'), currentEvent.fontHeading || 'Bodoni Moda');
     updateFontPreview(currentEvent.fontHeading || 'Bodoni Moda');
 
-    renderBgPresets(currentBg);
+    ponerColor(document.getElementById('f-bgcolor'), currentEvent.bgColor);
+    fondos.olvidarFoto();
+    vestirEditor(document.getElementById('f-accent').value);
+    mostrarFondo();
     editorRetos.cargar(currentChallenges);
     populateLinks(currentEvent);
     pestanas.abrir('info');
@@ -337,6 +339,7 @@ function closeEditor() {
     if (!currentEvent) return;
     const { slug } = currentEvent;
     currentEvent = null;
+    vestirEditor();
     cambiarConFicha(slug, false).then(() => { if (!currentEvent) vistaPrevia.cerrar(); });
 }
 
@@ -354,6 +357,7 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         accentColor: document.getElementById('f-accent').value,
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('f-bgcolor').value,
         bgImage: currentEvent.bgImage || null,
         challenges: currentChallenges,
     }),
@@ -393,6 +397,7 @@ async function saveEvent() {
         accentColor: document.getElementById('f-accent').value,
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
+        bgColor: document.getElementById('f-bgcolor').value,
         bgImage: currentEvent.bgImage || null,
         logo: currentEvent.logo || null,
         challenges: currentChallenges,
@@ -482,16 +487,25 @@ function updateFontPreview(fontFamily) {
     el.textContent = names || 'Ana & Carlos';
 }
 
-function renderBgPresets(active) {
-    document.querySelectorAll('.bg-preset').forEach(el => {
-        el.classList.toggle('selected', el.dataset.preset === active);
-    });
+const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, imagen }) => {
+    currentBg = preset;
+    currentEvent.bgImage = imagen;
+    mostrarFondo();
+    syncPreview();
+});
+
+// El color principal se ve al momento en el editor y en la app. Si aún no se
+// ha elegido color para el fondo, el fondo lo acompaña.
+function cambiarColor() {
+    const fondo = document.getElementById('f-bgcolor');
+    if (!fondo.value) ponerColor(fondo, 'principal');
+    vestirEditor(document.getElementById('f-accent').value);
+    mostrarFondo();
+    syncPreview();
 }
 
-function selectBg(preset) {
-    currentBg = preset;
-    renderBgPresets(preset);
-    syncPreview();
+function mostrarFondo() {
+    fondos.mostrar({ preset: currentBg, imagen: currentEvent.bgImage, color: colorDeFondo(document.getElementById('f-bgcolor').value, document.getElementById('f-accent').value) });
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────
@@ -528,6 +542,7 @@ function showToast(msg, type) {
 crearCampoFecha(document.getElementById('new-date'));
 crearCampoFecha(document.getElementById('f-date'));
 crearCampoColor(document.getElementById('f-accent'));
+crearCampoColor(document.getElementById('f-bgcolor'));
 crearLista(document.getElementById('f-font'));
 const saved = sessionStorage.getItem('adminKey');
 if (saved) {
