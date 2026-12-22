@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Gincana Boda</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,8 +18,9 @@
   --border-strong:rgba(255,255,255,.18);
   --text:#f0eee8;
   --muted:rgba(255,255,255,.45);
-  --accent:#b8956a;
-  --accent-glow:rgba(184,149,106,.25);
+  --accent:#e09ab5;
+  --accent-glow:rgba(224,154,181,.25);
+  --admin-stripe:#7c5cbf;
   --danger:#e05c5c;
   --success:#5cb85c;
   --radius:14px;
@@ -27,18 +28,19 @@
 }
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
 
+/* Franja admin en la parte superior */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--admin-stripe),var(--accent),var(--admin-stripe));z-index:1000;pointer-events:none}
+
 /* Fondo con orbes de color */
-body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
-body::before{width:600px;height:600px;top:-150px;left:-150px;background:radial-gradient(circle,rgba(184,149,106,.18) 0%,transparent 70%)}
-body::after{width:500px;height:500px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(130,100,170,.14) 0%,transparent 70%)}
+body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;width:500px;height:500px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(124,92,191,.18) 0%,transparent 70%)}
 
 h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500}
 a{color:var(--accent);text-decoration:none}
 
 input,textarea,select{
-  background:rgba(255,255,255,.06);
-  color:var(--text);
-  border:1px solid var(--border);
+  background:#fff;
+  color:#2a2520;
+  border:1px solid #e0d9d0;
   border-radius:9px;
   padding:10px 12px;
   font-family:'DM Sans',sans-serif;
@@ -46,12 +48,11 @@ input,textarea,select{
   width:100%;
   outline:none;
   transition:border .15s,background .15s;
-  backdrop-filter:blur(4px);
 }
-input:focus,textarea:focus,select:focus{border-color:var(--accent);background:rgba(255,255,255,.09)}
-input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(242,164,186,.15)}
+input::placeholder,textarea::placeholder{color:#b0a89e}
 textarea{resize:vertical;min-height:70px}
-select option{background:#1a1828;color:var(--text)}
+select option{background:#fff;color:#2a2520}
 
 /* Flatpickr glassmorphism override */
 .flatpickr-calendar{
@@ -81,15 +82,15 @@ span.flatpickr-weekday{background:transparent!important;color:var(--muted)!impor
 .numInputWrapper span{border-color:var(--border)!important}
 .numInputWrapper span svg path{fill:var(--muted)!important}
 
-label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+label{display:block;font-size:.8rem;color:#8a8078;margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
 .field{margin-bottom:16px}
 
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;border:1px solid transparent;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:500;cursor:pointer;transition:all .18s;backdrop-filter:blur(4px)}
 .btn:hover{transform:translateY(-1px)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),#9e7a52);color:#fff;border-color:rgba(255,255,255,.1);box-shadow:0 4px 16px var(--accent-glow)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#b06090);color:#fff;border-color:rgba(255,255,255,.1);box-shadow:0 4px 16px var(--accent-glow)}
 .btn-primary:hover{box-shadow:0 6px 22px var(--accent-glow)}
-.btn-secondary{background:var(--glass);color:var(--text);border-color:var(--border)}
-.btn-secondary:hover{background:var(--glass-hover);border-color:var(--border-strong)}
+.btn-secondary{background:#f4f1ee;color:#2a2520;border-color:#e0d9d0}
+.btn-secondary:hover{background:#ede8e3;border-color:#cec7be}
 .btn-danger{background:rgba(224,92,92,.2);color:#ff8080;border-color:rgba(224,92,92,.3)}
 .btn-danger:hover{background:rgba(224,92,92,.3)}
 .btn-sm{padding:6px 12px;font-size:.85rem}
@@ -114,38 +115,47 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 .login-error{color:#ff8080;font-size:.85rem;margin-top:10px;min-height:20px}
 
 /* ── DASHBOARD ── */
-#screen-dashboard{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+#screen-dashboard{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1;background:#faf9f7}
 .top-bar{
-  background:rgba(10,10,20,.7);
-  border-bottom:1px solid var(--border);
+  background:#fff;
+  border-bottom:1px solid #e8e2da;
   padding:14px 24px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  backdrop-filter:var(--blur);
   position:sticky;top:0;z-index:10;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
 }
-.top-bar h1{font-size:1.3rem}
+.top-bar h1{font-size:1.3rem;display:flex;align-items:center;gap:10px;color:#2a2520}
+.admin-badge{font-family:'DM Sans',sans-serif;font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:rgba(224,154,181,.18);color:#c0618a;border:1px solid rgba(224,154,181,.35);vertical-align:middle}
 .top-bar-actions{display:flex;gap:8px}
 .dashboard-body{padding:28px;max-width:900px;margin:0 auto;width:100%;flex:1}
+.dashboard-welcome{margin-bottom:24px}
+.dashboard-welcome h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:#2a2520;margin-bottom:6px}
+.dashboard-welcome p{font-size:.9rem;color:#8a8078}
 
-.events-grid{display:grid;gap:12px;margin-top:20px}
+.events-grid{display:grid;gap:10px;margin-top:4px}
 .event-card{
-  background:var(--glass);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
+  background:#fff;
+  border:1px solid #e8e2da;
+  border-radius:14px;
   padding:18px 22px;
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   cursor:pointer;
-  transition:border-color .2s,background .2s,box-shadow .2s,transform .15s;
-  backdrop-filter:blur(10px);
+  transition:border-color .2s,box-shadow .2s,transform .15s;
+  box-shadow:0 2px 6px rgba(0,0,0,.04);
 }
-.event-card:hover{border-color:var(--accent);background:var(--glass-hover);box-shadow:0 8px 28px rgba(0,0,0,.3);transform:translateY(-1px)}
-.event-card-info h3{font-size:1.05rem;font-family:'Playfair Display',serif;font-weight:500}
-.event-card-info .meta{font-size:.82rem;color:var(--muted);margin-top:3px}
+.event-card:hover{border-color:var(--accent);box-shadow:0 6px 20px rgba(224,154,181,.18);transform:translateY(-1px)}
+.event-card-icon{font-size:1.6rem;width:46px;height:46px;background:rgba(242,164,186,.12);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.event-card-info{flex:1;min-width:0}
+.event-card-info h3{font-size:1.05rem;font-family:'Playfair Display',serif;font-weight:500;color:#2a2520;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-card-info .meta{font-size:.82rem;color:#8a8078;margin-top:3px}
 .event-card-actions{display:flex;gap:8px;flex-shrink:0}
 .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.76rem;font-weight:500;letter-spacing:.02em}
-.badge-draft{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--border)}
-.badge-pub{background:rgba(92,184,92,.12);color:#7de87d;border:1px solid rgba(92,184,92,.25)}
-.empty-state{text-align:center;padding:70px 20px;color:var(--muted)}
+.badge-draft{background:#f4f1ee;color:#8a8078;border:1px solid #e0d9d0}
+.badge-pub{background:rgba(80,170,110,.1);color:#2d8a50;border:1px solid rgba(80,170,110,.22)}
+.empty-state{text-align:center;padding:70px 20px;color:#8a8078}
+.empty-state-emoji{font-size:2.5rem;margin-bottom:14px}
+.empty-state h3{font-family:'Playfair Display',serif;font-size:1.2rem;color:#2a2520;margin-bottom:6px}
+.empty-state p{font-size:.88rem}
 
 /* ── PANEL LATERAL ── */
 #event-panel{display:none;position:fixed;inset:0;z-index:100}
@@ -162,46 +172,45 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 .panel-header h2{font-size:1.2rem}
 .panel-close{background:var(--glass);border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:1.1rem;padding:5px 10px;border-radius:7px;transition:all .15s}
 .panel-close:hover{color:var(--text);background:var(--glass-hover)}
-.panel-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(255,255,255,.02)}
-.panel-tab{padding:12px 20px;font-size:.88rem;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s}
-.panel-tab:hover{color:rgba(255,255,255,.75)}
+.panel-tabs{display:flex;border-bottom:1px solid #e8e2da;flex-shrink:0;background:#faf9f7}
+.panel-tab{padding:12px 20px;font-size:.88rem;cursor:pointer;color:#8a8078;border-bottom:2px solid transparent;transition:color .15s}
+.panel-tab:hover{color:#2a2520}
 .panel-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.panel-body{flex:1;overflow-y:auto;padding:24px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
-.panel-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:rgba(255,255,255,.025)}
+.panel-body{flex:1;overflow-y:auto;padding:24px;scrollbar-width:thin;scrollbar-color:#d4ccc4 transparent}
+.panel-footer{padding:16px 24px;border-top:1px solid #e8e2da;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;background:#faf9f7}
 .tab-pane{display:none}
 .tab-pane.active{display:block}
 
 /* Links area */
 .links-box{
-  background:var(--glass2);
-  border:1px solid var(--border);
+  background:#faf9f7;
+  border:1px solid #e8e2da;
   border-radius:var(--radius);
   padding:14px 16px;margin-top:8px;
-  backdrop-filter:blur(6px);
 }
 .link-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .link-row:last-child{margin-bottom:0}
-.link-row input{flex:1;font-size:.8rem;background:transparent;border-color:transparent;color:var(--muted);padding:4px 6px;cursor:text}
-.link-row input:focus{border-color:var(--border);background:rgba(255,255,255,.04)}
-.link-label{font-size:.75rem;color:var(--muted);min-width:70px;text-align:right}
+.link-row input{flex:1;font-size:.8rem;background:transparent;border-color:transparent;color:#8a8078;padding:4px 6px;cursor:text}
+.link-row input:focus{border-color:#e0d9d0;background:#fff}
+.link-label{font-size:.75rem;color:#8a8078;min-width:70px;text-align:right}
 
 /* Challenge editor */
 .challenge-item{
-  background:var(--glass2);
-  border:1px solid var(--border);
+  background:#faf9f7;
+  border:1px solid #e8e2da;
   border-radius:var(--radius);
   padding:14px 16px;margin-bottom:10px;
   transition:border-color .15s;
 }
-.challenge-item:hover{border-color:rgba(255,255,255,.18)}
+.challenge-item:hover{border-color:#cec7be}
 .challenge-item-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.challenge-num{font-size:.75rem;color:var(--muted);min-width:22px}
-.challenge-emoji-input{width:52px!important;text-align:center;font-size:1.3rem;padding:6px;background:rgba(255,255,255,.08)!important}
+.challenge-num{font-size:.75rem;color:#8a8078;min-width:22px}
+.challenge-emoji-input{width:52px!important;text-align:center;font-size:1.3rem;padding:6px;background:#f4f1ee!important;border-color:#e0d9d0!important}
 .challenge-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .challenge-tip{font-size:.85rem}
 .challenge-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-.add-challenge-btn{width:100%;margin-top:6px;justify-content:center;border-style:dashed;border-color:var(--border)!important}
-.add-challenge-btn:hover{border-color:var(--accent)!important}
+.add-challenge-btn{width:100%;margin-top:6px;justify-content:center;border-style:dashed;border-color:#d4ccc4!important;color:#8a8078}
+.add-challenge-btn:hover{border-color:var(--accent)!important;color:var(--accent)}
 
 /* Modal */
 #modal{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center}
@@ -224,6 +233,8 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);backdrop-filter:blur(12px);color:#fff;padding:11px 22px;border-radius:40px;font-size:.9rem;z-index:999;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.show{opacity:1}
 
+.font-preview{margin-top:12px;padding:16px 20px;background:#faf9f7;border:1px solid #e8e2da;border-radius:10px;font-size:2rem;text-align:center;color:#2a2520;transition:font-family .2s;line-height:1.3;min-height:68px;display:flex;align-items:center;justify-content:center;user-select:none}
+
 .color-row{display:flex;align-items:center;gap:10px}
 .color-row input[type=color]{width:44px;height:38px;padding:2px;border-radius:6px;cursor:pointer;background:transparent}
 .color-row input[type=text]{flex:1}
@@ -243,6 +254,73 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
   display:flex;align-items:center;gap:10px;padding:13px 14px;
   background:var(--glass2);border:1px solid var(--border);border-radius:var(--radius);
 }
+
+/* ── EDITOR SPLIT PANE ── */
+#screen-editor{display:none;position:fixed;inset:0;z-index:50;flex-direction:row}
+.editor-left{
+  width:420px;flex-shrink:0;
+  background:#fff;
+  border-right:1px solid #e8e2da;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.editor-right{
+  flex:1;position:relative;background:#eae8f4;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.editor-right iframe{
+  width:100%;height:100%;border:none;position:absolute;inset:0;
+}
+.editor-header{
+  padding:12px 16px;border-bottom:1px solid #e8e2da;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+  background:#fff;
+}
+.editor-header h2{font-size:1rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2a2520}
+.back-btn{
+  background:#f4f1ee;border:1px solid #e0d9d0;color:#5a5248;
+  cursor:pointer;font-size:.82rem;padding:5px 10px;border-radius:7px;
+  transition:all .15s;white-space:nowrap;font-family:'DM Sans',sans-serif;
+}
+.back-btn:hover{color:#2a2520;background:#ede8e3;border-color:#cec7be}
+.preview-label{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.85);backdrop-filter:blur(8px);
+  color:#6b6480;font-size:.75rem;padding:4px 14px;border-radius:20px;
+  border:1px solid rgba(0,0,0,.12);pointer-events:none;z-index:5;white-space:nowrap;
+}
+.preview-device-toggle{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;z-index:5;
+}
+.preview-device-btn{
+  background:rgba(255,255,255,.85);backdrop-filter:blur(8px);
+  border:1px solid rgba(0,0,0,.12);color:#6b6480;
+  font-size:.78rem;padding:5px 13px;border-radius:20px;cursor:pointer;
+  transition:all .15s;font-family:'DM Sans',sans-serif;
+}
+.preview-device-btn:hover,.preview-device-btn.active{
+  color:#3a3050;border-color:var(--accent);
+}
+
+/* Drag & drop challenges */
+.challenge-item[draggable=true]{cursor:default}
+.challenge-item.drag-over{border-color:var(--accent)!important;background:rgba(184,149,106,.07)}
+.challenge-item.dragging{opacity:.35}
+.drag-handle{
+  cursor:grab;color:#b0a89e;font-size:1.1rem;line-height:1;
+  padding:3px 5px;border-radius:4px;transition:color .15s,background .15s;
+  user-select:none;flex-shrink:0;letter-spacing:-1px;
+}
+.drag-handle:hover{color:#5a5248;background:#f4f1ee}
+.drag-handle:active{cursor:grabbing}
+
+/* Mobile */
+@media(max-width:768px){
+  #screen-editor{flex-direction:column}
+  .editor-left{width:100%;height:55vh;border-right:none;border-bottom:1px solid #e8e2da}
+  .editor-right{flex:1;min-height:200px}
+  .preview-label,.preview-device-toggle{display:none}
+}
 </style>
 </head>
 <body>
@@ -261,27 +339,33 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 <!-- DASHBOARD -->
 <div id="screen-dashboard">
   <div class="top-bar">
-    <h1>Gincana Boda · Admin</h1>
+    <h1>Gincana Boda <span class="admin-badge">⚙ Admin</span></h1>
     <div class="top-bar-actions">
       <button class="btn btn-primary btn-sm" onclick="openNewModal()">+ Nueva boda</button>
       <button class="btn btn-secondary btn-sm" onclick="logout()">Salir</button>
     </div>
   </div>
   <div class="dashboard-body">
-    <p style="color:var(--muted);font-size:.9rem">Gestiona los eventos activos. Haz clic en una boda para editar su configuración.</p>
+    <div class="dashboard-welcome">
+      <h2>Bodas activas</h2>
+      <p>Haz clic en cualquier evento para editar su configuración y previsualizar en directo.</p>
+    </div>
     <div class="events-grid" id="events-grid">
-      <div class="empty-state">Cargando…</div>
+      <div class="empty-state">
+        <div class="empty-state-emoji">💍</div>
+        <h3>Cargando…</h3>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- PANEL LATERAL (editor de evento) -->
-<div id="event-panel">
-  <div class="panel-overlay" onclick="closePanel()"></div>
-  <div class="panel-drawer">
-    <div class="panel-header">
+<!-- EDITOR SPLIT PANE -->
+<div id="screen-editor">
+  <div class="editor-left">
+    <div class="editor-header">
+      <button class="back-btn" onclick="closeEditor()">← Volver</button>
       <h2 id="panel-title">Editar boda</h2>
-      <button class="panel-close" onclick="closePanel()">✕</button>
+      <button class="btn btn-primary btn-sm" onclick="saveEvent()">Guardar</button>
     </div>
     <div class="panel-tabs">
       <div class="panel-tab active" onclick="switchTab('info')">Info</div>
@@ -293,12 +377,12 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 
       <!-- TAB: INFO -->
       <div class="tab-pane active" id="tab-info">
-        <div class="field"><label>Nombres de los novios</label><input id="f-names" placeholder="Ana y Carlos"></div>
+        <div class="field"><label>Nombres de los novios</label><input id="f-names" placeholder="Ana y Carlos" oninput="updateFontPreview(document.getElementById('f-font').value);syncPreview()"></div>
         <div class="field"><label>Fecha del evento</label><input id="f-date" type="text" placeholder="AAAA-MM-DD"></div>
         <div class="field"><label>Slug (URL del evento)</label><input id="f-slug" placeholder="ana-y-carlos" readonly style="color:var(--muted)"></div>
-        <div class="field"><label>Mensaje de bienvenida</label><textarea id="f-welcome" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." rows="3"></textarea></div>
+        <div class="field"><label>Mensaje de bienvenida</label><textarea id="f-welcome" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." rows="3" oninput="syncPreview()"></textarea></div>
         <div class="field"><label>Notas del admin (privadas)</label><textarea id="f-notes" rows="2"></textarea></div>
-        <div class="field" style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface2);border-radius:var(--radius)">
+        <div class="field" style="display:flex;align-items:center;gap:10px;padding:12px;background:#faf9f7;border:1px solid #e8e2da;border-radius:var(--radius)">
           <input type="checkbox" id="f-published" style="width:auto">
           <label for="f-published" style="margin:0;text-transform:none;font-size:.9rem;cursor:pointer">Publicado (visible para los invitados)</label>
         </div>
@@ -309,20 +393,21 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
         <div class="field">
           <label>Color principal (accent)</label>
           <div class="color-row">
-            <input type="color" id="f-accent-picker" oninput="syncColor(this.value)">
-            <input type="text" id="f-accent" placeholder="#f2a4ba" oninput="syncColorPicker(this.value)">
+            <input type="color" id="f-accent-picker" oninput="syncColor(this.value);syncPreview()">
+            <input type="text" id="f-accent" placeholder="#f2a4ba" oninput="syncColorPicker(this.value);syncPreview()">
           </div>
           <div class="swatches" id="swatches"></div>
         </div>
         <div class="field">
           <label>Tipografía del título</label>
-          <select id="f-font">
+          <select id="f-font" onchange="updateFontPreview(this.value);syncPreview()">
             <option value="Bodoni Moda">Bodoni Moda (elegante)</option>
             <option value="Playfair Display">Playfair Display (romántica)</option>
             <option value="Cormorant Garamond">Cormorant Garamond (lujosa)</option>
             <option value="Dancing Script">Dancing Script (cursiva)</option>
             <option value="DM Sans">DM Sans (moderna sin serifa)</option>
           </select>
+          <div class="font-preview" id="font-preview">Ana &amp; Carlos</div>
         </div>
         <div class="field">
           <label>Fondo del evento (preset)</label>
@@ -337,7 +422,7 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 
       <!-- TAB: RETOS -->
       <div class="tab-pane" id="tab-challenges">
-        <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px">Edita el título, descripción y emoji de cada reto. Los cambios se guardan al pulsar Guardar.</p>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px">Arrastra ⠿ para reordenar. Los cambios se reflejan al instante en la vista previa.</p>
         <div id="challenges-editor"></div>
         <button class="btn btn-secondary add-challenge-btn" onclick="addChallenge()">+ Añadir reto</button>
       </div>
@@ -390,12 +475,21 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
     <div class="panel-footer">
       <button class="btn btn-danger btn-sm" onclick="deleteEvent()">Eliminar</button>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-secondary" onclick="closePanel()">Cancelar</button>
+        <button class="btn btn-secondary" onclick="closeEditor()">Cancelar</button>
         <button class="btn btn-primary" onclick="saveEvent()">Guardar</button>
       </div>
     </div>
-  </div><!-- /panel-drawer -->
-</div>
+  </div><!-- /editor-left -->
+
+  <div class="editor-right">
+    <span class="preview-label">Vista previa en tiempo real</span>
+    <iframe id="preview-iframe" src="about:blank" title="Vista previa"></iframe>
+    <div class="preview-device-toggle">
+      <button class="preview-device-btn active" id="btn-desktop" onclick="setPreviewDevice('desktop')">🖥 Escritorio</button>
+      <button class="preview-device-btn" id="btn-mobile" onclick="setPreviewDevice('mobile')">📱 Móvil</button>
+    </div>
+  </div><!-- /editor-right -->
+</div><!-- /screen-editor -->
 
 <!-- MODAL NUEVA BODA -->
 <div id="modal">
@@ -471,12 +565,13 @@ async function loadEvents() {
 function renderEvents() {
     const grid = document.getElementById('events-grid');
     if (!events.length) {
-        grid.innerHTML = '<div class="empty-state">Todavía no hay bodas. Crea la primera con el botón de arriba.</div>';
+        grid.innerHTML = '<div class="empty-state"><div class="empty-state-emoji">💍</div><h3>Aún no hay bodas</h3><p>Crea la primera con el botón de arriba.</p></div>';
         return;
     }
     events.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     grid.innerHTML = events.map(e => `
         <div class="event-card" onclick="openPanel('${e.slug}')">
+            <div class="event-card-icon">💍</div>
             <div class="event-card-info">
                 <h3>${esc(e.names || e.slug)}</h3>
                 <div class="meta">${e.date ? fmtDate(e.date) : 'Sin fecha'} · /${e.slug}</div>
@@ -508,18 +603,70 @@ async function openPanel(slug) {
     document.getElementById('f-accent').value = currentEvent.accentColor || '#f2a4ba';
     document.getElementById('f-accent-picker').value = currentEvent.accentColor || '#f2a4ba';
     document.getElementById('f-font').value   = currentEvent.fontHeading || 'Bodoni Moda';
+    updateFontPreview(currentEvent.fontHeading || 'Bodoni Moda');
 
     renderSwatches(currentEvent.accentColor || '#f2a4ba');
     renderBgPresets(currentBg);
     renderChallenges();
     populateLinks(currentEvent);
     switchTab('info');
-    document.getElementById('event-panel').style.display = 'block';
+
+    document.getElementById('screen-dashboard').style.display = 'none';
+    const editor = document.getElementById('screen-editor');
+    editor.style.display = 'flex';
+    loadPreview(currentEvent.slug);
 }
 
-function closePanel() {
-    document.getElementById('event-panel').style.display = 'none';
+function closeEditor() {
+    document.getElementById('screen-editor').style.display = 'none';
+    document.getElementById('screen-dashboard').style.display = 'flex';
+    document.getElementById('preview-iframe').src = 'about:blank';
     currentEvent = null;
+}
+
+function loadPreview(slug) {
+    try {
+        const sessionKey = `gymkana_boda_${slug}_session`;
+        const sessionVal = JSON.stringify({ name: 'Preview', event: slug, at: Date.now() });
+        localStorage.setItem(sessionKey, sessionVal);
+    } catch (e) {}
+    const iframe = document.getElementById('preview-iframe');
+    iframe.onload = () => { syncPreview(); iframe.onload = null; };
+    iframe.src = `/boda/${slug}`;
+}
+
+function syncPreview() {
+    const iframe = document.getElementById('preview-iframe');
+    if (!iframe.contentWindow || !currentEvent) return;
+    const cfg = {
+        names: document.getElementById('f-names').value.trim(),
+        welcomeMessage: document.getElementById('f-welcome').value.trim(),
+        accentColor: document.getElementById('f-accent').value.trim() || '#f2a4ba',
+        fontHeading: document.getElementById('f-font').value,
+        bgPreset: currentBg,
+        bgImage: currentEvent.bgImage || null,
+        challenges: JSON.parse(JSON.stringify(currentChallenges)),
+    };
+    iframe.contentWindow.postMessage({ type: 'PREVIEW_CONFIG', config: cfg }, '*');
+}
+
+function setPreviewDevice(mode) {
+    const iframe = document.getElementById('preview-iframe');
+    document.getElementById('btn-desktop').classList.toggle('active', mode === 'desktop');
+    document.getElementById('btn-mobile').classList.toggle('active', mode === 'mobile');
+    if (mode === 'mobile') {
+        iframe.style.width = '390px';
+        iframe.style.height = '844px';
+        iframe.style.position = 'relative';
+        iframe.style.borderRadius = '28px';
+        iframe.style.boxShadow = '0 0 0 8px rgba(255,255,255,.08)';
+    } else {
+        iframe.style.width = '';
+        iframe.style.height = '';
+        iframe.style.position = 'absolute';
+        iframe.style.borderRadius = '';
+        iframe.style.boxShadow = '';
+    }
 }
 
 function switchTab(name) {
@@ -566,7 +713,7 @@ async function saveEvent() {
     const updated = await res.json();
     events = events.map(e => e.slug === updated.slug ? { ...e, ...updated } : e);
     renderEvents();
-    closePanel();
+    closeEditor();
     showToast('Guardado correctamente');
 }
 
@@ -577,7 +724,7 @@ async function deleteEvent() {
     if (!res.ok) { showToast('Error eliminando', 'error'); return; }
     events = events.filter(e => e.slug !== currentEvent.slug);
     renderEvents();
-    closePanel();
+    closeEditor();
     showToast('Boda eliminada');
 }
 
@@ -636,6 +783,15 @@ function showModalError(msg) {
 }
 
 // ── DISEÑO ────────────────────────────────────────────────────────────
+function updateFontPreview(fontFamily) {
+    const el = document.getElementById('font-preview');
+    if (!el) return;
+    el.style.fontFamily = `'${fontFamily}', serif`;
+    const namesEl = document.getElementById('f-names');
+    const names = namesEl && namesEl.value.trim();
+    el.textContent = names || 'Ana & Carlos';
+}
+
 function renderSwatches(active) {
     document.getElementById('swatches').innerHTML = ACCENT_SWATCHES.map(c =>
         `<div class="swatch ${c === active ? 'selected' : ''}" style="background:${c}" onclick="pickSwatch('${c}')"></div>`
@@ -646,6 +802,7 @@ function pickSwatch(c) {
     document.getElementById('f-accent').value = c;
     document.getElementById('f-accent-picker').value = c;
     renderSwatches(c);
+    syncPreview();
 }
 
 function syncColor(v) {
@@ -667,17 +824,26 @@ function renderBgPresets(active) {
 function selectBg(preset) {
     currentBg = preset;
     renderBgPresets(preset);
+    syncPreview();
 }
 
 // ── RETOS ─────────────────────────────────────────────────────────────
+let dragSrcIdx = null;
+
 function renderChallenges() {
     const container = document.getElementById('challenges-editor');
     container.innerHTML = currentChallenges.map((c, i) => `
-        <div class="challenge-item" id="ci-${i}">
+        <div class="challenge-item" id="ci-${i}" draggable="true"
+             ondragstart="onDragStart(event,${i})"
+             ondragover="onDragOver(event,${i})"
+             ondrop="onDrop(event,${i})"
+             ondragend="onDragEnd()">
             <div class="challenge-item-header">
+                <span class="drag-handle" title="Arrastrar para reordenar">⠿</span>
                 <span class="challenge-num">#${i + 1}</span>
                 <input class="challenge-emoji-input" value="${esc(c.emoji)}" oninput="updateChallenge(${i},'emoji',this.value)" maxlength="4">
                 <input style="flex:1" value="${esc(c.title)}" oninput="updateChallenge(${i},'title',this.value)" placeholder="Título">
+                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:var(--danger);flex-shrink:0">✕</button>
             </div>
             <div class="field" style="margin-bottom:8px">
                 <textarea rows="2" oninput="updateChallenge(${i},'description',this.value)">${esc(c.description)}</textarea>
@@ -686,13 +852,38 @@ function renderChallenges() {
                 <label>Consejos (uno por línea)</label>
                 <textarea rows="2" oninput="updateChallenge(${i},'tips',this.value)">${(c.tips||[]).join('\n')}</textarea>
             </div>
-            <div class="challenge-actions">
-                ${i > 0 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},-1)">↑</button>` : ''}
-                ${i < currentChallenges.length - 1 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},1)">↓</button>` : ''}
-                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:var(--danger)">✕</button>
-            </div>
         </div>
     `).join('');
+}
+
+function onDragStart(e, i) {
+    dragSrcIdx = i;
+    document.getElementById('ci-' + i).classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+}
+
+function onDragOver(e, i) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    document.querySelectorAll('.challenge-item').forEach(el => el.classList.remove('drag-over'));
+    if (i !== dragSrcIdx) document.getElementById('ci-' + i).classList.add('drag-over');
+}
+
+function onDrop(e, i) {
+    e.preventDefault();
+    if (dragSrcIdx === null || dragSrcIdx === i) return;
+    const moved = currentChallenges.splice(dragSrcIdx, 1)[0];
+    currentChallenges.splice(i, 0, moved);
+    dragSrcIdx = null;
+    renderChallenges();
+    syncPreview();
+}
+
+function onDragEnd() {
+    dragSrcIdx = null;
+    document.querySelectorAll('.challenge-item').forEach(el => {
+        el.classList.remove('dragging', 'drag-over');
+    });
 }
 
 function updateChallenge(i, field, value) {
@@ -707,12 +898,14 @@ function addChallenge() {
     const id = (currentChallenges.reduce((m, c) => Math.max(m, c.id || 0), 0)) + 1;
     currentChallenges.push({ id, emoji: '📸', title: 'Nuevo reto', description: 'Descripción del reto.', tips: [] });
     renderChallenges();
+    syncPreview();
 }
 
 function removeChallenge(i) {
     if (currentChallenges.length <= 1) { showToast('Debe haber al menos un reto', 'error'); return; }
     currentChallenges.splice(i, 1);
     renderChallenges();
+    syncPreview();
 }
 
 function moveChallenge(i, dir) {

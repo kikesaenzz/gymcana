@@ -747,6 +747,31 @@
             track.addEventListener(ev, () => { dragging = false; });
         });
 
+        // Desktop prev/next buttons
+        const btnPrev = $('#carousel-prev');
+        const btnNext = $('#carousel-next');
+        const updateNavBtns = () => {
+            if (!btnPrev || !btnNext) return;
+            btnPrev.disabled = track.scrollLeft <= 4;
+            btnNext.disabled = track.scrollLeft >= track.scrollWidth - track.offsetWidth - 4;
+        };
+        if (btnPrev) {
+            btnPrev.addEventListener('click', () => {
+                const cards = track.querySelectorAll('.carousel-card');
+                const cardW = cards[0] ? cards[0].offsetWidth + 16 : 300;
+                track.scrollBy({ left: -cardW, behavior: 'smooth' });
+            });
+        }
+        if (btnNext) {
+            btnNext.addEventListener('click', () => {
+                const cards = track.querySelectorAll('.carousel-card');
+                const cardW = cards[0] ? cards[0].offsetWidth + 16 : 300;
+                track.scrollBy({ left: cardW, behavior: 'smooth' });
+            });
+        }
+        track.addEventListener('scroll', updateNavBtns, { passive: true });
+        setTimeout(updateNavBtns, 300);
+
         // Dots inferiores: mantener el dedo los agranda y deslizar
         // sobre ellos salta rápidamente de tarjeta en tarjeta
         const dotsBar = $('#carousel-dots');
@@ -2059,12 +2084,21 @@
 
         // Color accent
         const accent = cfg.accentColor;
-        if (accent) document.documentElement.style.setProperty('--accent', accent);
+        if (accent) {
+            document.documentElement.style.setProperty('--accent', accent);
+            // Derivar variables relacionadas
+            const r = parseInt(accent.slice(1,3),16);
+            const g = parseInt(accent.slice(3,5),16);
+            const b = parseInt(accent.slice(5,7),16);
+            document.documentElement.style.setProperty('--accent-glow', `rgba(${r},${g},${b},0.25)`);
+            document.documentElement.style.setProperty('--accent-soft', `rgba(${r},${g},${b},0.12)`);
+            document.documentElement.style.setProperty('--accent-dark', `rgb(${Math.max(0,r-30)},${Math.max(0,g-30)},${Math.max(0,b-30)})`);
+        }
 
         // Tipografía del título
         const font = cfg.fontHeading;
         if (font) {
-            document.documentElement.style.setProperty('--font-heading', `'${font}', serif`);
+            document.documentElement.style.setProperty('--font-display', `'${font}', serif`);
             if (font !== 'Bodoni Moda') {
                 const link = document.createElement('link');
                 link.rel = 'stylesheet';
@@ -2076,6 +2110,7 @@
         // Fondo
         const bgEl = document.getElementById('app-bg');
         if (bgEl) {
+            bgEl.style.backgroundImage = '';
             if (cfg.bgImage) {
                 bgEl.style.backgroundImage = `url(${cfg.bgImage})`;
             } else if (cfg.bgPreset && cfg.bgPreset !== 'fondo2') {
@@ -2094,6 +2129,20 @@
             if (titleEl) titleEl.textContent = cfg.names;
         }
     }
+
+    // ── PREVIEW postMessage (admin split-pane) ───────────────
+    window.addEventListener('message', function (e) {
+        if (!e.data || e.data.type !== 'PREVIEW_CONFIG') return;
+        const cfg = e.data.config;
+        applyEventConfig(cfg);
+        // Si los retos cambiaron, re-renderizar el carrusel si está visible
+        if (Array.isArray(cfg.challenges)) {
+            const challengesScreen = document.getElementById('screen-challenges');
+            if (challengesScreen && challengesScreen.classList.contains('active')) {
+                renderCarousel();
+            }
+        }
+    });
 
     // ── BOOT ─────────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', async function () {

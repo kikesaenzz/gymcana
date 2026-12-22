@@ -29,13 +29,26 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 .gate-box p{color:var(--muted);font-size:.9rem;margin-bottom:28px}
 .gate-error{color:#c0392b;font-size:.85rem;margin-top:10px;min-height:20px}
 
-/* Editor layout */
-#screen-editor{display:none}
-.editor-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:10}
+/* Editor layout - split pane */
+#screen-editor{display:none;position:fixed;inset:0;z-index:10;flex-direction:row}
+.editor-left{width:420px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.editor-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
 .editor-header h1{font-size:1.2rem}
-.editor-wrap{display:grid;grid-template-columns:1fr;max-width:720px;margin:0 auto;padding:24px}
+.editor-scroll{flex:1;overflow-y:auto;padding:24px}
 .section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;box-shadow:var(--shadow)}
 .section-card h2{font-size:1.1rem;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.editor-right-preview{flex:1;position:relative;background:#f5f0ef;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.editor-right-preview iframe{width:100%;height:100%;border:none;position:absolute;inset:0}
+.preview-label{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);backdrop-filter:blur(8px);color:#8a7868;font-size:.75rem;padding:4px 14px;border-radius:20px;border:1px solid rgba(0,0,0,.1);pointer-events:none;z-index:5;white-space:nowrap}
+.preview-device-toggle{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+.preview-device-btn{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.12);color:#8a7868;font-size:.78rem;padding:5px 13px;border-radius:20px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.preview-device-btn:hover,.preview-device-btn.active{color:var(--text);border-color:var(--accent)}
+@media(max-width:768px){
+  #screen-editor{flex-direction:column}
+  .editor-left{width:100%;height:55vh;border-right:none;border-bottom:1px solid var(--border)}
+  .editor-right-preview{flex:1;min-height:200px}
+  .preview-label,.preview-device-toggle{display:none}
+}
 
 /* Colors */
 .color-row{display:flex;align-items:center;gap:10px}
@@ -68,17 +81,6 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 .save-bar.show{transform:translateY(0)}
 .save-bar p{font-size:.9rem}
 
-/* Publish callout */
-.publish-callout{background:linear-gradient(135deg,#f8f0ea,#fdf5f8);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;display:flex;align-items:center;gap:14px}
-.publish-callout .pub-icon{font-size:1.6rem}
-.publish-callout h3{font-size:1rem;margin-bottom:3px}
-.publish-callout p{font-size:.85rem;color:var(--muted)}
-.pub-toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
-.toggle-track{width:44px;height:24px;background:#ccc;border-radius:12px;position:relative;transition:background .2s}
-.toggle-track.on{background:var(--accent)}
-.toggle-thumb{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.toggle-track.on .toggle-thumb{left:22px}
-
 .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:.9rem;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -101,18 +103,19 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
 
 <!-- EDITOR -->
 <div id="screen-editor">
+  <div class="editor-left">
   <div class="editor-header">
     <h1 id="editor-title">Vuestra Boda</h1>
     <button class="btn btn-primary btn-sm" onclick="saveAll()">Guardar cambios</button>
   </div>
-  <div class="editor-wrap">
+  <div class="editor-scroll">
 
     <!-- BODA INFO -->
     <div class="section-card">
       <h2>Información de la boda</h2>
-      <div class="field"><label>Vuestros nombres</label><input id="e-names" placeholder="Ana y Carlos"></div>
+      <div class="field"><label>Vuestros nombres</label><input id="e-names" placeholder="Ana y Carlos" oninput="syncPreview()"></div>
       <div class="field"><label>Fecha</label><input id="e-date" type="date"></div>
-      <div class="field"><label>Mensaje de bienvenida para los invitados</label><textarea id="e-welcome" rows="3" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial."></textarea></div>
+      <div class="field"><label>Mensaje de bienvenida para los invitados</label><textarea id="e-welcome" rows="3" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." oninput="syncPreview()"></textarea></div>
     </div>
 
     <!-- DISEÑO -->
@@ -128,7 +131,7 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
       </div>
       <div class="field">
         <label>Tipografía del título</label>
-        <select id="e-font">
+        <select id="e-font" onchange="syncPreview()">
           <option value="Bodoni Moda">Bodoni Moda — Clásica y elegante</option>
           <option value="Playfair Display">Playfair Display — Romántica</option>
           <option value="Cormorant Garamond">Cormorant Garamond — Lujosa</option>
@@ -172,26 +175,19 @@ label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;font-we
       <button class="btn btn-secondary add-challenge-btn" onclick="addChallenge()">+ Añadir reto</button>
     </div>
 
-    <!-- PUBLICAR -->
-    <div class="section-card">
-      <h2>Publicar</h2>
-      <div class="publish-callout">
-        <div class="pub-icon">🌐</div>
-        <div style="flex:1">
-          <h3>¿Listo para que lo vean tus invitados?</h3>
-          <p>Cuando publiques, la gincana será accesible para todos los invitados.</p>
-        </div>
-        <label class="pub-toggle" onclick="togglePublished()">
-          <div class="toggle-track" id="pub-toggle-track">
-            <div class="toggle-thumb"></div>
-          </div>
-        </label>
-      </div>
-    </div>
 
-    <div style="height:60px"></div>
-  </div>
-</div>
+    <div style="height:40px"></div>
+  </div><!-- /editor-scroll -->
+  </div><!-- /editor-left -->
+  <div class="editor-right-preview">
+    <span class="preview-label">Vista previa en tiempo real</span>
+    <iframe id="preview-iframe" src="about:blank" title="Vista previa de la gincana"></iframe>
+    <div class="preview-device-toggle">
+      <button class="preview-device-btn active" id="btn-desktop" onclick="setPreviewDevice('desktop')">🖥 Escritorio</button>
+      <button class="preview-device-btn" id="btn-mobile" onclick="setPreviewDevice('mobile')">📱 Móvil</button>
+    </div>
+  </div><!-- /editor-right-preview -->
+</div><!-- /screen-editor -->
 
 <div class="toast" id="toast"></div>
 
@@ -203,7 +199,6 @@ const CLIENT_KEY = params.get('key') || '';
 let cfg = null;
 let currentBg = 'fondo2';
 let currentChallenges = [];
-let isPublished = false;
 let bgImageUrl = null;
 
 const ACCENT_SWATCHES = ['#f2a4ba','#b8956a','#a8d8b9','#9bb5d9','#c9a7e8','#e8c07d','#e07d7d','#7dbde8'];
@@ -252,7 +247,6 @@ function initEditor(c) {
     cfg = c;
     currentBg = c.bgPreset || 'fondo2';
     currentChallenges = JSON.parse(JSON.stringify(c.challenges || []));
-    isPublished = !!c.published;
     bgImageUrl = c.bgImage || null;
 
     document.getElementById('editor-title').textContent = c.names || 'Vuestra Boda';
@@ -266,10 +260,10 @@ function initEditor(c) {
     renderSwatches(c.accentColor || '#f2a4ba');
     renderBgPresets(currentBg);
     renderChallenges();
-    updatePublishToggle();
 
     document.getElementById('screen-gate').style.display = 'none';
-    document.getElementById('screen-editor').style.display = 'block';
+    document.getElementById('screen-editor').style.display = 'flex';
+    initPreview();
 }
 
 // ── SAVE ──────────────────────────────────────────────────────────────
@@ -283,7 +277,6 @@ async function saveAll() {
         bgPreset: currentBg,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
-        published: isPublished,
     };
     const btn = document.querySelector('.editor-header .btn-primary');
     btn.disabled = true;
@@ -312,15 +305,20 @@ function pickSwatch(c) {
     document.getElementById('e-accent').value = c;
     document.getElementById('e-accent-picker').value = c;
     renderSwatches(c);
+    syncPreview();
 }
 
 function syncColor(v) {
     document.getElementById('e-accent').value = v;
     renderSwatches(v);
+    syncPreview();
 }
 
 function syncColorPicker(v) {
-    if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById('e-accent-picker').value = v;
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        document.getElementById('e-accent-picker').value = v;
+        syncPreview();
+    }
     renderSwatches(v);
 }
 
@@ -334,6 +332,7 @@ function selectBg(preset) {
     currentBg = preset;
     bgImageUrl = null;
     renderBgPresets(preset);
+    syncPreview();
 }
 
 async function handleBgUpload(input) {
@@ -353,6 +352,7 @@ async function handleBgUpload(input) {
     currentBg = null;
     document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('selected'));
     hint.textContent = 'Imagen subida correctamente ✓';
+    syncPreview();
 }
 
 // ── RETOS ─────────────────────────────────────────────────────────────
@@ -378,14 +378,11 @@ function renderChallenges() {
     `).join('');
 }
 
-function updateChallenge(i, field, value) {
-    currentChallenges[i][field] = value;
-}
-
 function addChallenge() {
     const id = (currentChallenges.reduce((m, c) => Math.max(m, c.id || 0), 0)) + 1;
     currentChallenges.push({ id, emoji: '📸', title: 'Nuevo reto', description: 'Descripción del reto.', tips: [] });
     renderChallenges();
+    syncPreview();
     requestAnimationFrame(() => {
         const items = document.querySelectorAll('.challenge-item');
         items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -396,6 +393,7 @@ function removeChallenge(i) {
     if (currentChallenges.length <= 1) { showToast('Debe haber al menos un reto', 'error'); return; }
     currentChallenges.splice(i, 1);
     renderChallenges();
+    syncPreview();
 }
 
 function moveChallenge(i, dir) {
@@ -403,23 +401,60 @@ function moveChallenge(i, dir) {
     if (j < 0 || j >= currentChallenges.length) return;
     [currentChallenges[i], currentChallenges[j]] = [currentChallenges[j], currentChallenges[i]];
     renderChallenges();
+    syncPreview();
 }
 
-// ── PUBLISH ───────────────────────────────────────────────────────────
-function togglePublished() {
-    isPublished = !isPublished;
-    updatePublishToggle();
+function updateChallenge(i, field, value) {
+    currentChallenges[i][field] = value;
+    syncPreview();
 }
 
-function updatePublishToggle() {
-    const track = document.getElementById('pub-toggle-track');
-    track.classList.toggle('on', isPublished);
-}
 
 // ── UTILS ─────────────────────────────────────────────────────────────
 function esc(s) {
     return String(s == null ? '' : s)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── PREVIEW ───────────────────────────────────────────────────────────
+let previewIframe = null;
+let previewReady = false;
+
+function initPreview() {
+    previewIframe = document.getElementById('preview-iframe');
+    previewIframe.src = `/?event=${encodeURIComponent(EVENT_ID)}`;
+    previewIframe.addEventListener('load', () => {
+        previewReady = true;
+        syncPreview();
+    });
+}
+
+function syncPreview() {
+    if (!previewIframe || !previewReady) return;
+    previewIframe.contentWindow.postMessage({
+        type: 'PREVIEW_CONFIG',
+        config: {
+            names: document.getElementById('e-names').value.trim(),
+            date: document.getElementById('e-date').value,
+            welcomeMessage: document.getElementById('e-welcome').value.trim(),
+            accentColor: document.getElementById('e-accent').value.trim() || '#f2a4ba',
+            fontHeading: document.getElementById('e-font').value,
+            bgPreset: currentBg,
+            bgImage: bgImageUrl,
+            challenges: currentChallenges,
+        }
+    }, '*');
+}
+
+function setPreviewDevice(device) {
+    const iframe = document.getElementById('preview-iframe');
+    document.getElementById('btn-desktop').classList.toggle('active', device === 'desktop');
+    document.getElementById('btn-mobile').classList.toggle('active', device === 'mobile');
+    if (device === 'mobile') {
+        iframe.style.cssText = 'width:375px;height:812px;border:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 20px 60px rgba(0,0,0,.2);border-radius:20px';
+    } else {
+        iframe.style.cssText = 'width:100%;height:100%;border:none;position:absolute;inset:0';
+    }
 }
 
 let toastTimer;
