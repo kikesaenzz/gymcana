@@ -9,6 +9,8 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── index.html        # SPA: bienvenida, retos, detalle, completado + galería global
 ├── styles.css        # Estilos (tema oscuro, efecto glass, fondo con ruido)
 ├── app.js            # Lógica: retos, cámara/galería, subida, galería y registro
+├── demo.js           # Boda de ejemplo: datos ficticios, sin servidor
+├── demo-fotos/       # Imágenes de ejemplo y portada para compartir
 ├── config.js         # Configuración de Cloudinary (cloud name y upload preset)
 ├── anillos.png       # Favicon e imagen de los anillos en la bienvenida
 ├── invitados.html    # Página privada: lista de invitados + descarga Excel (CSV)
@@ -30,6 +32,10 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 - **Clasificación en vivo**: botón 🏆 en la cabecera (y sección al final de la web) con el ranking: primero quien lleve más retos y, a igualdad, quien lo haya hecho antes; tu fila va resaltada con tu puesto.
 - **Descarga en ZIP**: «Descargar todas» o las seleccionadas genera un `gincana-fotografica.zip` (JSZip), porque el atributo `download` no funciona con URLs de Cloudinary.
 - **Nombre protegido**: si el nombre ya está registrado se pide confirmación («¿Seguro que eres tú?») y la primera vez aparece la pista «pon un nombre identificativo».
+
+## Boda de ejemplo
+
+`/demo` (redirige a `/boda/demo`) es una boda ficticia para enseñar la web. Muestra una barra «Demo», invitados e imágenes de ejemplo, y botones para ver el final o reiniciar. Todo ocurre en el navegador del visitante: no llama a la API ni sube nada a Cloudinary. El slug `demo` está reservado; las bodas reales se crean y gestionan en `/admin`.
 
 ## Variables de entorno (Vercel)
 

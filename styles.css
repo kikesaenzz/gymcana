@@ -3560,3 +3560,51 @@ body::before {
 .upload-text { color: rgba(255, 255, 255, 0.95); }
 .upload-hint { color: rgba(255, 255, 255, 0.75); }
 .upload-icon { color: rgba(255, 255, 255, 0.8); }
+
+/* ============================================================
+   BODA DE EJEMPLO — barra fija que la identifica como demo
+   ============================================================ */
+.demo-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: calc(40px + var(--safe-top));
+    padding: var(--safe-top) 0.75rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.15;
+    color: #2a1520;
+    background: #ffd9e4;
+}
+.demo-tag {
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #fff;
+    background: #8e2f52;
+}
+.demo-btn {
+    flex-shrink: 0;
+    min-height: 30px;
+    padding: 0 0.7rem;
+    border: 1px solid rgba(142, 47, 82, 0.45);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    color: #8e2f52;
+    background: transparent;
+    cursor: pointer;
+}
+.demo-btn:hover { background: rgba(142, 47, 82, 0.12); }
+.demo-btn:focus-visible { outline: 2px solid #8e2f52; outline-offset: 1px; }
+.is-demo { --safe-top-demo: calc(40px + var(--safe-top)); }
+.is-demo .screen { top: var(--safe-top-demo); --safe-top: 0px; }
+@media (max-width: 480px) {
+    .demo-bar { font-size: 0.72rem; gap: 0.4rem; }
+}

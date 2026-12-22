@@ -1,5 +1,6 @@
 {
     "redirects": [
+        { "source": "/demo", "destination": "/boda/demo", "permanent": false },
         {
             "source": "/(.*)",
             "destination": "https://gincana-boda.vercel.app/$1",

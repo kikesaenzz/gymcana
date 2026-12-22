@@ -15,6 +15,14 @@
     <meta name="apple-mobile-web-app-title" content="Gincana">
     <meta name="description" content="Gincana fotográfica de la boda: completa retos y sube tus fotos">
     <title>Gincana Fotográfica</title>
+    <!-- Vista previa al compartir el enlace (LinkedIn, WhatsApp...) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Gincana Fotográfica para bodas">
+    <meta property="og:description" content="Retos, fotos y clasificación para los invitados de tu boda.">
+    <meta property="og:image" content="https://gincana-boda.vercel.app/demo-fotos/portada.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +38,14 @@
     <!-- Toques de luz que se encienden solos -->
     <div id="light-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="mouse-glow"></div>
+
+    <!-- Solo visible en la boda de ejemplo (/boda/demo) -->
+    <div class="demo-bar" id="demo-bar" hidden>
+        <span class="demo-tag">Demo</span>
+        <span class="demo-text">Boda de ejemplo: personas y fotos ficticias</span>
+        <button class="demo-btn" id="demo-finish">Ver final</button>
+        <button class="demo-btn" id="demo-reset">Reiniciar</button>
+    </div>
 
     <!-- ========== SCREEN 1: WELCOME ========== -->
     <div id="screen-welcome" class="screen active">
@@ -136,6 +152,8 @@
                     <button class="btn-remove" id="btn-remove">Cambiar foto</button>
                 </div>
             </div>
+
+            <button class="btn-secondary" id="btn-sample-photo" hidden>Usar una foto de ejemplo</button>
 
             <button class="btn-primary btn-submit" id="btn-submit" disabled>
                 <span class="btn-text">Enviar foto</span>
@@ -341,6 +359,7 @@
 
     <script src="config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="demo.js"></script>
     <script src="app.js"></script>
     <script>
         (function() {

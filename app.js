@@ -55,7 +55,8 @@
     // URL única y compartible por boda: /boda/<slug>
     function canonicalizeUrl() {
         try {
-            localStorage.setItem(STORAGE_PREFIX + 'last_event', EVENT.id);
+            // La demo no se recuerda: la raíz debe seguir llevando a la boda real
+            if (!IS_DEMO) localStorage.setItem(STORAGE_PREFIX + 'last_event', EVENT.id);
             if (!/^https?:$/.test(location.protocol)) return;
             const target = '/boda/' + EVENT.id;
             if (location.pathname !== target) history.replaceState(null, '', target);
@@ -70,6 +71,15 @@
         const q = new URLSearchParams(params || {});
         q.set('event', EVENT.id);
         return path + '?' + q.toString();
+    }
+
+    // ── BODA DE EJEMPLO (/boda/demo) ───────────────────────
+    // Toda llamada al servidor pasa por api(). En la demo responde
+    // demo.js; si ese fichero faltase, falla en vez de usar datos reales.
+    const IS_DEMO = EVENT.id === 'demo';
+
+    async function api(url, options) {
+        return IS_DEMO ? window.GincanaDemo.fetch(url) : fetch(url, options);
     }
 
     let state = {
@@ -179,6 +189,7 @@
         if (initialized) return;
         initialized = true;
         bindEvents();
+        if (IS_DEMO) setupDemo();
         canonicalizeUrl();
 
         // Ya hay sesión en este dispositivo y para esta boda → se entra directo
@@ -188,13 +199,55 @@
         // Sin sesión: se rellena el último nombre usado de esta boda
         // (o el antiguo, previo al multi-evento) y queda listo para pulsar.
         try {
-            const last = localStorage.getItem(lastUserKey()) || localStorage.getItem(STORAGE_PREFIX + 'last_user');
+            const last = localStorage.getItem(lastUserKey())
+                || (IS_DEMO ? window.GincanaDemo.VISITOR_NAME : localStorage.getItem(STORAGE_PREFIX + 'last_user'));
             if (last) {
                 const input = $('#username-input');
                 input.value = last;
                 $('#btn-start').disabled = false;
             }
         } catch (e) {}
+    }
+
+    // ── DEMO: aviso fijo y atajos para verla en un minuto ────
+    function setupDemo() {
+        const demo = window.GincanaDemo;
+        demo.connect(() => state);
+        document.documentElement.classList.add('is-demo');
+        $('#demo-bar').hidden = false;
+        $('#btn-sample-photo').hidden = false;
+
+        $('#btn-sample-photo').addEventListener('click', async () => {
+            const reto = state.currentChallengeId;
+            const file = await demo.samplePhoto(reto);
+            if (state.currentChallengeId === reto) selectPhoto(file);
+        });
+
+        $('#demo-finish').addEventListener('click', () => {
+            if (!state.username) {
+                state.username = demo.VISITOR_NAME;
+                loadState();
+                state.username = demo.VISITOR_NAME;
+                writeSession(state.username);
+            }
+            CHALLENGES.forEach(c => {
+                if (state.completedChallenges.includes(c.id)) return;
+                state.completedChallenges.push(c.id);
+                state.photos[c.id] = { url: demo.photoUrl(c.id, 'b'), fileName: c.filename };
+            });
+            state.completedChallenges.sort((a, b) => a - b);
+            saveState();
+            showCompleteScreen();
+        });
+
+        $('#demo-reset').addEventListener('click', () => {
+            try {
+                Object.keys(localStorage)
+                    .filter(k => k.startsWith(eventPrefix()))
+                    .forEach(k => localStorage.removeItem(k));
+            } catch (e) {}
+            location.reload();
+        });
     }
 
     // ── PERSISTENCE ──────────────────────────────────────────
@@ -281,7 +334,7 @@
             // nombre original (fotos subidas antes de normalizar).
             const keys = [...new Set([normalizeName(state.username), state.username])].filter(Boolean);
             const responses = await Promise.all(keys.map(k =>
-                fetch(apiUrl('/api/sync', { username: k }))
+                api(apiUrl('/api/sync', { username: k }))
                     .then(r => (r.ok ? r.json() : { resources: [] }))
                     .catch(() => ({ resources: [] }))
             ));
@@ -318,7 +371,7 @@
 
     // ── REGISTRO DE INVITADOS ────────────────────────────────
     function registerUser(name) {
-        fetch('/api/register', {
+        api('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, event: EVENT.id })
@@ -368,7 +421,7 @@
             // la misma persona antes de continuar, con un mensaje
             // integrado en la app (sin diálogos del navegador).
             try {
-                const [uRes, gRes] = await Promise.all([fetch(apiUrl('/api/users')), fetch(apiUrl('/api/gallery'))]);
+                const [uRes, gRes] = await Promise.all([api(apiUrl('/api/users')), api(apiUrl('/api/gallery'))]);
                 const users = uRes.ok ? await uRes.json() : [];
                 const photos = gRes.ok ? await gRes.json() : [];
                 const taken = new Set();
@@ -390,7 +443,7 @@
             state.username = name;
             try {
                 localStorage.setItem(lastUserKey(), name);
-                localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
+                if (!IS_DEMO) localStorage.setItem(STORAGE_PREFIX + 'last_user', name); // migración legacy
                 writeSession(name);
             } catch (e) {}
             registerUser(name);
@@ -1026,7 +1079,10 @@
 
     function handleFileSelect() {
         const file = $('#file-input-gallery').files[0] || $('#file-input-camera').files[0];
-        if (!file) return;
+        if (file) selectPhoto(file);
+    }
+
+    function selectPhoto(file) {
         if (!file.type.startsWith('image/')) { showToast('Solo se aceptan imágenes'); return; }
         if (file.size > 10 * 1024 * 1024) { showToast('La imagen es muy grande (máx. 10MB)'); return; }
 
@@ -1124,7 +1180,9 @@
 
         try {
             let result;
-            if (CLOUDINARY_CONFIG.cloudName !== 'TU_CLOUD_NAME') {
+            if (IS_DEMO) {
+                result = await window.GincanaDemo.upload(selectedFile);
+            } else if (CLOUDINARY_CONFIG.cloudName !== 'TU_CLOUD_NAME') {
                 result = await uploadToCloudinary(selectedFile, challenge.id);
             } else {
                 result = await saveLocally(selectedFile, state.currentChallengeId);
@@ -1603,7 +1661,7 @@
         }
 
         try {
-            const res = await fetch(apiUrl('/api/gallery'));
+            const res = await api(apiUrl('/api/gallery'));
             if (!res.ok) throw new Error('Error cargando la galería');
             const photos = await res.json();
             if (!Array.isArray(photos)) throw new Error('Respuesta no válida');
@@ -1846,7 +1904,7 @@
         const cached = !!lbList;
         renderLeaderboard(!cached, false, false);
         try {
-            const [uRes, gRes] = await Promise.all([fetch(apiUrl('/api/users')), fetch(apiUrl('/api/gallery'))]);
+            const [uRes, gRes] = await Promise.all([api(apiUrl('/api/users')), api(apiUrl('/api/gallery'))]);
             const users = uRes.ok ? await uRes.json() : [];
             const photos = gRes.ok ? await gRes.json() : [];
             lbList = buildRanking(
@@ -2016,7 +2074,7 @@
             // Reutiliza la galería ya cargada; si no, la trae ahora
             let photos = partyPhotos;
             if (!photos || photos.length === 0) {
-                const res = await fetch(apiUrl('/api/gallery'));
+                const res = await api(apiUrl('/api/gallery'));
                 const data = res.ok ? await res.json() : [];
                 photos = Array.isArray(data) ? data : [];
                 partyPhotos = photos;
@@ -2097,7 +2155,7 @@
     // ── EVENT CONFIG ─────────────────────────────────────────
     async function loadEventConfig() {
         try {
-            const res = await fetch(apiUrl('/api/config'));
+            const res = await api(apiUrl('/api/config'));
             if (!res.ok) return; // sin config → usa defaults hardcoded
             const cfg = await res.json();
             applyEventConfig(cfg);
