@@ -3817,3 +3817,35 @@ body::before {
 @media (max-width: 480px) {
     .demo-bar { font-size: 0.72rem; gap: 0.4rem; }
 }
+
+/* ============================================================
+   MÓVIL EN HORIZONTAL — la foto va al lado del texto para que
+   cabecera, tarjeta y controles entren sin desplazarse
+   ============================================================ */
+@media (max-height: 500px) and (orientation: landscape) {
+    .carousel-wrapper { --card-w: 330px; }
+    .carousel-track { padding-top: 0.7rem; padding-bottom: 1rem; }
+    .carousel-card,
+    .carousel-card.current,
+    .carousel-card.completed,
+    .carousel-card.locked {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: 0.9rem;
+        padding: 0.6rem;
+        text-align: left;
+    }
+    .carousel-card-photo { grid-area: 1 / 1 / -1 / 2; }
+    .carousel-card-title { grid-area: 2 / 2; margin-top: 0; }
+    .carousel-card-desc { grid-area: 3 / 2; min-height: 0; }
+    .carousel-card-emoji,
+    .carousel-card.completed .carousel-card-emoji { font-size: 3.4rem; }
+    .carousel-card-number,
+    .carousel-card.completed .carousel-card-number { top: auto; bottom: 0.6rem; }
+    .btn-summary { margin-top: 0.4rem; }
+
+    /* La cápsula de demo cabe en el hueco central de la cabecera */
+    .demo-text { display: none; }
+    .is-demo #screen-challenges, .is-demo #screen-detail { --safe-top: env(safe-area-inset-top, 0px); }
+}
