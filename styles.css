@@ -414,7 +414,6 @@ body:hover #mouse-glow {
     align-items: center;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -424,57 +423,6 @@ body:hover #mouse-glow {
 }
 
 .carousel-track::-webkit-scrollbar { display: none; }
-
-/* Desktop nav arrows */
-.carousel-nav-btn {
-    display: none;
-}
-
-@media (min-width: 768px) {
-    .carousel-track {
-        scroll-snap-type: x proximity;
-        scroll-behavior: smooth;
-    }
-
-    .carousel-nav-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        color: rgba(255, 255, 255, 0.8);
-        cursor: pointer;
-        transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
-        z-index: 2;
-        margin: 0 0.5rem;
-    }
-
-    .carousel-nav-btn:hover {
-        background: rgba(255, 255, 255, 0.18);
-        color: var(--white);
-        transform: scale(1.08);
-    }
-
-    .carousel-nav-btn:active {
-        transform: scale(0.94);
-    }
-
-    .carousel-nav-btn:disabled {
-        opacity: 0.25;
-        pointer-events: none;
-    }
-
-    .carousel-card {
-        flex: 0 0 min(42%, 300px);
-        max-width: 300px;
-    }
-}
 
 /* Card */
 .carousel-card {
@@ -3362,14 +3310,9 @@ body::before {
 @media (min-width: 900px) {
     .welcome-card { max-width: 420px; }
 
-    .carousel-wrapper {
-        width: 100%;
-        max-width: 940px;
-        margin: 0 auto;
-        padding-left: 2rem;
-        padding-right: 2rem;
-    }
-    .carousel-card { flex: 0 0 300px; max-width: 300px; }
+    /* Solo se acota la cabecera: el carrusel ocupa toda la pantalla
+       para que las tarjetas no se corten en mitad del fondo */
+    .carousel-header { max-width: 860px; }
 
     .detail-body { max-width: 34rem; }
 
@@ -3397,3 +3340,223 @@ body::before {
     }
     .lb-row.me { animation: none; }
 }
+
+/* ============================================================
+   CARRUSEL — de borde a borde, con foco en la tarjeta central
+   ============================================================ */
+.carousel-track-wrapper {
+    --card-w: min(72vw, 290px);
+    --card-gap: 0.75rem;
+    position: relative;
+    min-height: 0;
+}
+
+.carousel-track {
+    gap: var(--card-gap);
+    scroll-snap-type: x mandatory;
+    position: relative; /* offsetLeft de las tarjetas, relativo al track */
+    /* Margen lateral justo para poder centrar la primera y la última */
+    padding-left: calc(50% - var(--card-w) / 2);
+    padding-right: calc(50% - var(--card-w) / 2);
+}
+
+/* Durante arrastres y animaciones el imán estorba: provoca saltos */
+.carousel-track.moving { scroll-snap-type: none; }
+
+.carousel-card { flex: 0 0 var(--card-w); max-width: none; }
+
+.carousel-card,
+.carousel-card.current { transform: scale(0.94); }
+.carousel-card.completed,
+.carousel-card.locked { opacity: 0.6; }
+.carousel-card.centered { transform: none; opacity: 1; }
+.carousel-card.locked.centered { opacity: 0.8; }
+.carousel-card.completed .carousel-card-emoji { opacity: 0.9; }
+.carousel-card-number { color: rgba(255, 255, 255, 0.6); }
+.carousel-card-desc { color: rgba(255, 255, 255, 0.75); }
+
+.carousel-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--btn-border);
+    background: rgba(20, 15, 30, 0.5);
+    color: var(--white);
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.25s ease;
+}
+/* A los lados de la tarjeta central, sobre el hueco con sus vecinas */
+.carousel-arrow-prev { right: calc(50% + var(--card-w) / 2 + var(--card-gap) / 2 - 20px); }
+.carousel-arrow-next { left: calc(50% + var(--card-w) / 2 + var(--card-gap) / 2 - 20px); }
+.carousel-arrow:hover { background: rgba(20, 15, 30, 0.75); }
+.carousel-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.carousel-arrow:disabled { opacity: 0; pointer-events: none; }
+
+/* En móvil se desliza con el dedo */
+@media (max-width: 539px), (pointer: coarse) {
+    .carousel-arrow { display: none; }
+}
+
+@media (max-width: 360px) {
+    .carousel-track-wrapper { --card-w: 80vw; }
+}
+
+@media (min-width: 540px) {
+    .carousel-track-wrapper { --card-w: 270px; --card-gap: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-card { transition: none; }
+}
+
+/* ============================================================
+   DENSIDAD COMPACTA — manda sobre los tamaños anteriores
+   Límites: campos a 16px (iOS hace zoom por debajo) y botones
+   de al menos 40px de alto para pulsarlos bien con el dedo
+   ============================================================ */
+:root {
+    --radius-lg: 24px;
+    --radius-sm: 12px;
+    --btn-pad-y: 0.65rem;
+    --btn-pad-x: 1.1rem;
+    --btn-font: 0.86rem;
+}
+
+.btn-primary,
+.btn-secondary,
+.modal-btn { min-height: 40px; }
+
+/* Bienvenida */
+.welcome-content { padding: calc(1rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom)); }
+.welcome-card { max-width: 340px; padding: 1.4rem 1.3rem 1.2rem; }
+.welcome-rings { width: min(36%, 110px, 13vh); margin-bottom: 0.5rem; }
+.welcome-title { font-size: clamp(2rem, min(10vw, 6vh), 2.7rem); margin-bottom: 0.35rem; }
+.welcome-subtitle { font-size: 1rem; margin-bottom: 0.4rem; }
+.welcome-desc { font-size: 0.86rem; line-height: 1.45; margin-bottom: 1rem; }
+.welcome-form { gap: 0.5rem; }
+.welcome-form input { padding: 0.65rem 1rem; font-size: 1rem; }
+.welcome-hint { padding: 0.45rem 0.8rem; margin-top: 0.7rem; border-radius: 14px; }
+
+/* Carrusel */
+.carousel-wrapper { padding-top: calc(0.6rem + var(--safe-top)); padding-bottom: calc(0.4rem + var(--safe-bottom)); }
+/* Barra flotante redondeada por los cuatro lados (antes: corte recto arriba) */
+.carousel-header {
+    width: calc(100% - 1.5rem);
+    margin: 0 auto 0.25rem;
+    padding: 0.35rem 0.6rem;
+    align-items: center;
+    background: rgba(20, 15, 30, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+}
+.carousel-user { margin-bottom: 0; gap: 0.5rem; }
+.carousel-avatar { width: 34px; height: 34px; }
+.carousel-username { font-size: 1.05rem; }
+.carousel-header-right { gap: 0.5rem; }
+.carousel-progress-text { font-size: 0.75rem; color: rgba(255, 255, 255, 0.75); }
+.carousel-track { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.carousel-card { height: min(100%, 360px); min-height: 0; padding: 1.4rem 1.1rem; }
+.carousel-card-number,
+.carousel-card-status { top: 0.9rem; }
+.carousel-card-emoji { font-size: 3rem; margin-bottom: 0.6rem; }
+.carousel-card-title { font-size: 1.25rem; margin-bottom: 0.3rem; }
+.carousel-dots { padding: 0.6rem 0; }
+.btn-summary { width: fit-content; max-width: calc(100% - 2rem); min-height: 40px; margin: 0.3rem auto; padding: 0.5rem 1.1rem; font-size: 0.84rem; }
+
+/* Detalle del reto */
+.detail-header { padding: calc(0.6rem + var(--safe-top)) 1rem 0.2rem; }
+.detail-body { max-width: 26rem; gap: 0.65rem; padding: 0.6rem 1rem calc(0.9rem + var(--safe-bottom)); }
+.detail-challenge-card { padding: 1.1rem 1.1rem 1rem; }
+.detail-emoji { font-size: 2.4rem; margin-bottom: 0.35rem; }
+.detail-title { font-size: 1.3rem; margin-bottom: 0.25rem; }
+.detail-description { margin-bottom: 0.6rem; }
+.upload-placeholder { padding: 1.4rem 1rem; }
+.upload-icon { margin-bottom: 0.25rem; }
+.upload-hint { font-size: 0.75rem; }
+/* El botón va justo bajo la foto, no al fondo de la pantalla */
+.btn-submit { margin-top: 0; }
+
+/* Pantalla final */
+.complete-content { padding: calc(1rem + var(--safe-top)) 1rem calc(1.2rem + var(--safe-bottom)); }
+.complete-card { max-width: 380px; padding: 1.3rem 1.2rem 1rem; }
+.complete-icon { margin-bottom: 0.35rem; }
+.complete-title { font-size: clamp(1.7rem, 7vw, 2.2rem); margin-bottom: 0.25rem; }
+.complete-subtitle { margin-bottom: 0.25rem; }
+.complete-thanks { margin-bottom: 0.8rem; }
+.complete-stats { gap: 1.2rem; margin-bottom: 0; }
+.stat-value { font-size: 1.4rem; }
+.stat-label { font-size: 0.65rem; }
+.complete-view-btns { gap: 0.5rem; margin-top: 0.8rem; }
+.complete-actions,
+.complete-actions-row { gap: 0.5rem; }
+.complete-actions { margin-top: 0.5rem; }
+.complete-view-btns .btn-secondary,
+.complete-actions .btn-secondary { padding: 0.6rem 0.8rem; font-size: 0.84rem; }
+.complete-mine-wrap,
+.party-gallery-wrap { margin-top: 1rem; }
+.party-gallery-title { font-size: 1.1rem; }
+.party-gallery-sub { margin-bottom: 0.6rem; }
+.party-gallery { gap: 6px; }
+.party-actions { gap: 0.5rem; margin-top: 0.7rem; }
+
+/* Paneles y diálogos */
+.leaderboard-panel { padding: 1rem; }
+.lb-title { font-size: 1.2rem; }
+.lb-list { gap: 5px; }
+.lb-row { padding: 6px 10px; gap: 3px 8px; border-radius: 11px; }
+.profile-panel { padding: 1rem; }
+.profile-head { gap: 0.7rem; margin-bottom: 0.6rem; }
+.profile-avatar { width: 42px; height: 42px; font-size: 1.2rem; }
+.profile-name { font-size: 1.1rem; }
+.profile-bar { margin-bottom: 0.7rem; }
+.profile-actions { gap: 0.4rem; margin-bottom: 0.8rem; }
+.profile-actions .btn-secondary { padding: 0.55rem 1rem; font-size: 0.84rem; }
+.profile-photos-title { margin-bottom: 0.4rem; }
+.profile-photos { gap: 6px; }
+/* El aviso de "sin fotos" ocupa la fila, no una sola columna */
+.profile-photos .lb-empty { grid-column: 1 / -1; }
+.confirm-card { width: min(350px, 100%); padding: 1.1rem; }
+.confirm-text { margin-bottom: 0.9rem; }
+.confirm-actions { gap: 0.5rem; }
+.confirm-actions .btn-primary,
+.confirm-actions .btn-secondary { padding: 0.6rem 1.1rem; }
+.done-card { padding: 1.2rem 1.6rem; }
+.modal-content { max-width: 300px; padding: 1.1rem; gap: 0.5rem; }
+.modal-title { font-size: 1rem; margin-bottom: 0.25rem; }
+.modal-btn { padding: 0.6rem 1rem; }
+.dl-panel { padding: 1rem; }
+.dl-title { font-size: 1.1rem; }
+.dl-sub { margin: 0.2rem 0 0.6rem; }
+.dl-grid { gap: 6px; margin-bottom: 0.6rem; }
+.toast { padding: 0.55rem 1rem; }
+
+@media (min-width: 540px) {
+    .complete-view-btns,
+    .complete-actions { max-width: 580px; }
+}
+
+@media (min-width: 900px) {
+    .carousel-header { max-width: 860px; }
+    .party-gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .leaderboard-panel,
+    .profile-panel { width: min(460px, 100%); }
+}
+
+/* En tres columnas, cada botón en una sola línea */
+@media (min-width: 680px) {
+    .complete-view-btns,
+    .complete-actions { max-width: 660px; }
+    .complete-view-btns .btn-secondary,
+    .complete-actions .btn-secondary { flex-wrap: nowrap; white-space: nowrap; padding: 0.6rem 0.5rem; font-size: 0.82rem; }
+}
+
+.upload-text { color: rgba(255, 255, 255, 0.95); }
+.upload-hint { color: rgba(255, 255, 255, 0.75); }
+.upload-icon { color: rgba(255, 255, 255, 0.8); }

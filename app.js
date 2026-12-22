@@ -723,54 +723,69 @@
             if (dotsFrame) return;
             dotsFrame = requestAnimationFrame(() => { dotsFrame = 0; updateDots(); });
         }, { passive: true });
-        track.addEventListener('wheel', function (e) {
+        // Rueda: un gesto avanza un reto, animado. El gesto horizontal del
+        // trackpad se deja al navegador, que ya desliza con suavidad.
+        let wheelSum = 0, wheelLast = 0, wheelStep = 0;
+        track.addEventListener('wheel', (e) => {
+            if (e.ctrlKey) return; // zoom del navegador
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stopCarouselMotion(); return; }
             e.preventDefault();
-            track.scrollLeft += e.deltaY * 2;
+            const now = performance.now();
+            if (now - wheelLast > 160) wheelSum = 0;
+            wheelLast = now;
+            if (now - wheelStep < 260) return;
+            wheelSum += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+            if (Math.abs(wheelSum) < 30) return;
+            stepCarousel(Math.sign(wheelSum));
+            wheelSum = 0;
+            wheelStep = now;
         }, { passive: false });
+        // El dedo manda: si toca durante una animación, se interrumpe
+        track.addEventListener('touchstart', stopCarouselMotion, { passive: true });
+
+        $('#carousel-prev').addEventListener('click', () => stepCarousel(-1));
+        $('#carousel-next').addEventListener('click', () => stepCarousel(1));
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            if (!document.querySelector('#screen-challenges.active')) return;
+            if (document.querySelector('.photo-lightbox.active, .leaderboard-overlay.active, #profile-modal.active')) return;
+            e.preventDefault();
+            stepCarousel(e.key === 'ArrowLeft' ? -1 : 1);
+        });
 
         // Escritorio: arrastrar con el ratón para deslizar entre retos
-        let dragging = false, dragStartX = 0, dragStartScroll = 0;
+        let drag = null;
         track.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'touch') return; // el táctil ya desliza solo
-            dragging = true;
+            if (e.pointerType === 'touch' || e.button !== 0) return; // el táctil ya desliza solo
+            stopCarouselMotion();
             carouselDragMoved = false;
-            dragStartX = e.clientX;
-            dragStartScroll = track.scrollLeft;
+            drag = { x: e.clientX, scroll: track.scrollLeft, index: centeredCardIndex() };
         });
         track.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            const dx = e.clientX - dragStartX;
-            if (Math.abs(dx) > 5) carouselDragMoved = true;
-            track.scrollLeft = dragStartScroll - dx;
+            if (!drag) return;
+            const dx = e.clientX - drag.x;
+            if (!carouselDragMoved) {
+                if (Math.abs(dx) <= 5) return;
+                carouselDragMoved = true;
+                // Sin imán mientras se arrastra: si no, cada píxel salta de tarjeta
+                track.classList.add('moving');
+                try { track.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            track.scrollLeft = drag.scroll - dx;
         });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-            track.addEventListener(ev, () => { dragging = false; });
-        });
-
-        // Desktop prev/next buttons
-        const btnPrev = $('#carousel-prev');
-        const btnNext = $('#carousel-next');
-        const updateNavBtns = () => {
-            if (!btnPrev || !btnNext) return;
-            btnPrev.disabled = track.scrollLeft <= 4;
-            btnNext.disabled = track.scrollLeft >= track.scrollWidth - track.offsetWidth - 4;
+        const endDrag = (e) => {
+            if (!drag) return;
+            const from = drag.index;
+            const dx = e.clientX - drag.x;
+            drag = null;
+            if (!carouselDragMoved) return;
+            // Un arrastre corto pero claro también cambia de reto
+            let target = centeredCardIndex();
+            if (target === from && Math.abs(dx) > 50) target -= Math.sign(dx);
+            goToCard(target);
         };
-        if (btnPrev) {
-            btnPrev.addEventListener('click', () => {
-                const cards = track.querySelectorAll('.carousel-card');
-                const cardW = cards[0] ? cards[0].offsetWidth + 16 : 300;
-                track.scrollBy({ left: -cardW, behavior: 'smooth' });
-            });
-        }
-        if (btnNext) {
-            btnNext.addEventListener('click', () => {
-                const cards = track.querySelectorAll('.carousel-card');
-                const cardW = cards[0] ? cards[0].offsetWidth + 16 : 300;
-                track.scrollBy({ left: cardW, behavior: 'smooth' });
-            });
-        }
-        track.addEventListener('scroll', updateNavBtns, { passive: true });
-        setTimeout(updateNavBtns, 300);
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
 
         // Dots inferiores: mantener el dedo los agranda y deslizar
         // sobre ellos salta rápidamente de tarjeta en tarjeta
@@ -789,16 +804,6 @@
             return best;
         };
 
-        const scrollToCard = (i, behavior) => {
-            const cards = track.querySelectorAll('.carousel-card');
-            const card = cards[i];
-            if (!card) return;
-            track.scrollTo({
-                left: card.offsetLeft + card.offsetWidth / 2 - track.offsetWidth / 2,
-                behavior: behavior || 'smooth'
-            });
-        };
-
         const endScrub = () => {
             if (!scrubbing) return;
             scrubbing = false;
@@ -811,7 +816,7 @@
             scrubIdx = nearestDot(e.clientX);
             dotsBar.classList.add('scrubbing');
             if (dotsBar.setPointerCapture) { try { dotsBar.setPointerCapture(e.pointerId); } catch (_) {} }
-            if (scrubIdx >= 0) scrollToCard(scrubIdx, 'auto');
+            if (scrubIdx >= 0) goToCard(scrubIdx);
             e.preventDefault();
         });
         dotsBar.addEventListener('pointermove', (e) => {
@@ -819,7 +824,7 @@
             const i = nearestDot(e.clientX);
             if (i >= 0 && i !== scrubIdx) {
                 scrubIdx = i;
-                scrollToCard(i, 'auto');
+                goToCard(i);
             }
         });
         dotsBar.addEventListener('pointerup', endScrub);
@@ -877,17 +882,8 @@
         ).join('');
 
         // Scroll to current card (el scroller es el track, no el wrapper)
-        const currentCard = track.querySelector('.carousel-card.current');
-        if (currentCard) {
-            setTimeout(() => {
-                const cardCenter = currentCard.offsetLeft + currentCard.offsetWidth / 2;
-                track.scrollTo({
-                    left: cardCenter - track.offsetWidth / 2,
-                    behavior: 'smooth'
-                });
-                setTimeout(updateDots, 350);
-            }, 100);
-        }
+        const currentIdx = nextChallenge ? CHALLENGES.indexOf(nextChallenge) : -1;
+        if (currentIdx >= 0) setTimeout(() => goToCard(currentIdx), 100);
 
         // Click on card centers it, then opens if current
         track.querySelectorAll('.carousel-card').forEach(function(card) {
@@ -899,11 +895,7 @@
                 var isCurrent = nextChallenge && nextChallenge.id === id;
 
                 // Always center the card on click
-                var cardCenter = card.offsetLeft + card.offsetWidth / 2;
-                track.scrollTo({
-                    left: cardCenter - track.offsetWidth / 2,
-                    behavior: 'smooth'
-                });
+                goToCard(CHALLENGES.indexOf(challenge));
 
                 // Un reto ya completado se puede repetir: se abre para
                 // sustituir la foto (la clasificación cuenta retos distintos)
@@ -922,29 +914,74 @@
         updateDots();
     }
 
+    // ── MOVIMIENTO DEL CARRUSEL ──────────────────────────────
+    // Todo desplazamiento programado pasa por goToCard. El imán
+    // (scroll-snap) se suspende con .moving mientras dura la animación.
+    let carouselFrame = 0;
+    let carouselTarget = -1; // destino en curso; -1 si está parado
+
+    function stopCarouselMotion() {
+        cancelAnimationFrame(carouselFrame);
+        carouselTarget = -1;
+        $('#carousel-track').classList.remove('moving');
+    }
+
+    function goToCard(index) {
+        const track = $('#carousel-track');
+        const cards = track.querySelectorAll('.carousel-card');
+        if (!cards.length) return;
+        stopCarouselMotion();
+        const i = Math.max(0, Math.min(cards.length - 1, index));
+        const card = cards[i];
+        const from = track.scrollLeft;
+        const to = card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2;
+        if (Math.abs(to - from) < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            track.scrollLeft = to;
+            updateDots();
+            return;
+        }
+        carouselTarget = i;
+        track.classList.add('moving');
+        const duration = Math.min(750, 420 + Math.abs(to - from) * 0.12);
+        const start = performance.now();
+        const step = (now) => {
+            const t = Math.min(1, Math.max(0, (now - start) / duration));
+            track.scrollLeft = from + (to - from) * (1 - Math.pow(1 - t, 3));
+            if (t < 1) carouselFrame = requestAnimationFrame(step);
+            else stopCarouselMotion();
+        };
+        carouselFrame = requestAnimationFrame(step);
+    }
+
+    // Parte del destino en curso: varias pulsaciones seguidas se suman
+    function stepCarousel(dir) {
+        goToCard((carouselTarget >= 0 ? carouselTarget : centeredCardIndex()) + dir);
+    }
+
+    function centeredCardIndex() {
+        const track = $('#carousel-track');
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        track.querySelectorAll('.carousel-card').forEach((card, i) => {
+            const dist = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
+            if (dist < bestDist) { bestDist = dist; best = i; }
+        });
+        return best;
+    }
+
     // Marca como activo el punto de la tarjeta más cercana al centro.
-    // Usa coordenadas visuales (getBoundingClientRect), así funciona
-    // mientras el usuario desliza con el dedo, la rueda o los clics.
+    // Funciona mientras el usuario desliza con el dedo, la rueda o los clics.
     function updateDots() {
         const track = $('#carousel-track');
         if (!track) return;
         const cards = track.querySelectorAll('.carousel-card');
+        const closestIdx = centeredCardIndex();
+        cards.forEach((c, i) => c.classList.toggle('centered', i === closestIdx));
+        $('#carousel-prev').disabled = closestIdx <= 0;
+        $('#carousel-next').disabled = closestIdx >= cards.length - 1;
+
         const dots = document.querySelectorAll('#carousel-dots .carousel-dot');
         if (!cards.length || dots.length !== cards.length) return;
-
-        const trackRect = track.getBoundingClientRect();
-        const center = trackRect.left + trackRect.width / 2;
-        let closestIdx = 0;
-        let closestDist = Infinity;
-
-        cards.forEach((card, i) => {
-            const r = card.getBoundingClientRect();
-            const dist = Math.abs(r.left + r.width / 2 - center);
-            if (dist < closestDist) {
-                closestDist = dist;
-                closestIdx = i;
-            }
-        });
 
         dots.forEach((d, i) => d.classList.toggle('active', i === closestIdx));
     }
