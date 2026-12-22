@@ -36,10 +36,11 @@
     <h1 id="editor-title">Vuestra Boda</h1>
     <button class="btn btn-primary btn-sm" onclick="saveAll()">Guardar cambios</button>
   </div>
-  <div class="panel-tabs" id="pestanas" role="tablist" style="--options:3">
+  <div class="panel-tabs" id="pestanas" role="tablist" style="--options:4">
     <button type="button" class="panel-tab" role="tab" data-pestana="info">Información</button>
     <button type="button" class="panel-tab" role="tab" data-pestana="design">Diseño</button>
     <button type="button" class="panel-tab" role="tab" data-pestana="challenges">Retos</button>
+    <button type="button" class="panel-tab" role="tab" data-pestana="qr">QR</button>
   </div>
   <div class="editor-scroll">
 
@@ -88,11 +89,15 @@
       <button class="btn btn-secondary add-challenge-btn" onclick="editorRetos.anadir()">+ Añadir reto</button>
     </div>
 
+    <!-- QR -->
+    <div class="tab-pane" id="tab-qr"></div>
+
   </div><!-- /editor-scroll -->
   </div><!-- /editor-left -->
   <div class="editor-right-preview">
     <span class="preview-label">Vista previa en tiempo real</span>
     <iframe id="preview-iframe" src="about:blank" title="Vista previa de la gincana"></iframe>
+    <div class="qr-vista" id="qr-vista"></div>
     <div class="preview-device-toggle">
       <button type="button" class="preview-device-btn active" data-vista="escritorio">Escritorio</button>
       <button type="button" class="preview-device-btn" data-vista="movil">Móvil</button>
@@ -104,6 +109,8 @@
 
 <script src="/campos.js"></script>
 <script src="/editor.js"></script>
+<script src="/qrcode.js"></script>
+<script src="/qr.js"></script>
 <script>
 crearCampoFecha(document.getElementById('e-date'));
 crearCampoColor(document.getElementById('e-accent'));
@@ -118,9 +125,28 @@ let currentBg = 'fondo2';
 let currentChallenges = [];
 let bgImageUrl = null;
 
+// Un QR impreso no se puede corregir: aunque se cree desde una versión de
+// prueba de Vercel, siempre lleva a la web oficial
+const ORIGEN_QR = location.hostname.endsWith('.vercel.app') ? 'https://gincana-boda.vercel.app' : location.origin;
+const editorQR = crearEditorQR({
+    panel: document.getElementById('tab-qr'),
+    vista: document.getElementById('qr-vista'),
+    avisar: (texto) => showToast(texto, 'error'),
+    leer: () => ({
+        slug: EVENT_ID,
+        enlace: `${ORIGEN_QR}/boda/${encodeURIComponent(EVENT_ID)}`,
+        nombres: document.getElementById('e-names').value.trim(),
+        fecha: document.getElementById('e-date').value,
+        fuente: document.getElementById('e-font').value,
+        fondo: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`,
+        tinte: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value)
+    })
+});
+
 let pestanaActual = 'info';
 const pestanas = crearPestanas(document.getElementById('pestanas'), (nombre) => {
     pestanaActual = nombre;
+    editorQR.ver(nombre === 'qr');
     syncPreview();
 });
 
@@ -217,6 +243,7 @@ function initEditor(c) {
     vestirEditor(document.getElementById('e-accent').value);
     mostrarFondo();
     editorRetos.cargar(currentChallenges);
+    editorQR.cargar(c.qr);
     pestanas.abrir('info');
 
     cambiarVista(() => {
@@ -239,6 +266,7 @@ async function saveAll() {
         bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
+        qr: editorQR.valor(),
     };
     const btn = document.querySelector('.editor-header .btn-primary');
     const soltar = ocupado(btn, 'Guardando…');

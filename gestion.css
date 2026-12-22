@@ -192,6 +192,7 @@ textarea { resize: vertical; min-height: 64px; }
 .panel-tabs:has(:nth-child(2).active), .preview-device-toggle:has(:nth-child(2).active) { --at: 1; }
 .panel-tabs:has(:nth-child(3).active) { --at: 2; }
 .panel-tabs:has(:nth-child(4).active) { --at: 3; }
+.panel-tabs:has(:nth-child(5).active) { --at: 4; }
 .panel-tab:focus-visible, .preview-device-btn:focus-visible { outline: 2px solid var(--tint); }
 .preview-device-toggle, .preview-label { position: absolute; left: 50%; z-index: 5; transform: translateX(-50%); background: var(--glass-strong); backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); box-shadow: 0 6px 20px rgba(45, 25, 55, 0.2); }
 .preview-device-toggle { bottom: 14px; }
@@ -238,6 +239,26 @@ input[type=file] { padding: 5px; font-size: 0.86rem; color: var(--ink-soft); cur
 input[type=file]::file-selector-button { height: 34px; margin-right: 10px; padding: 0 14px; border: 0; border-radius: 999px; font: 600 0.86rem var(--font-ui); color: var(--ink); background: #fff; cursor: pointer; transition: background-color 0.25s; }
 input[type=file]:hover::file-selector-button { background: color-mix(in srgb, var(--accent) 45%, #fff); }
 .bg-upload-hint { margin-top: 5px; font-size: 0.82rem; color: var(--ink-soft); }
+
+/* QR de la boda (qr.js) */
+.opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opciones:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+.opciones:has(> :nth-child(3):last-child) .opcion { padding: 0 6px; gap: 6px; font-size: 0.84rem; }
+.opcion { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 14px; font: 500 0.9rem/1.15 var(--font-ui); color: var(--ink); background: var(--fill); cursor: pointer; }
+.opcion svg { flex-shrink: 0; color: var(--tint); }
+.opcion[aria-pressed=true] { font-weight: 600; background: #fff; box-shadow: inset 0 0 0 2px var(--tint); }
+.opcion:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.punto-color { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--tint); }
+.punto-degradado { background: linear-gradient(135deg, var(--tint), color-mix(in srgb, var(--tint) 35%, #6a4bd8)); }
+@supports (color: oklch(from red l c h)) { .punto-degradado { background: linear-gradient(135deg, var(--tint), oklch(from var(--tint) 0.47 max(c, 0.09) calc(h - 70))); } }
+.punto-negro { background: var(--ink); }
+.qr-descargas { display: grid; gap: 8px; margin-bottom: 12px; }
+.qr-vista { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 26px; background: rgba(255, 255, 255, 0.5); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.qr-vista.visible { opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
+.qr-vista canvas { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 20px; box-shadow: 0 24px 60px rgba(35, 20, 45, 0.26); opacity: 0; scale: 0.96; transition: opacity 0.3s ease, scale 0.5s var(--glide); }
+.qr-vista.visible.lista canvas { opacity: 1; scale: 1; }
+/* La app queda detrás: no debe verse ni enfocarse */
+:has(> .qr-vista.visible) > :is(iframe, .preview-device-toggle) { visibility: hidden; }
 
 /* Diálogo y avisos */
 #modal { display: none; position: fixed; inset: 0; z-index: 200; align-items: center; justify-content: center; padding: 16px; }
