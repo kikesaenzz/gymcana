@@ -3662,8 +3662,9 @@ body::before {
     text-transform: none;
     transition: transform 0.35s var(--spring), background-color 0.2s ease;
 }
-.complete-actions { width: 100%; gap: 0.5rem; margin-top: 0.9rem; }
+.complete-actions { width: 100%; gap: 0.5rem; margin-top: 0.5rem; }
 .complete-view-btns, .complete-actions-row { gap: 0.5rem; margin: 0; }
+.complete-view-btns { margin-top: 0.9rem; }
 .complete-view-btns .btn-secondary, .complete-actions .btn-secondary { margin: 0; padding: 0 0.8rem; white-space: nowrap; }
 @media (min-width: 540px) { .complete-actions { max-width: 660px; } }
 /* ...y para los redondos de icono */
