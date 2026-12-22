@@ -6,9 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Gincana Boda</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Figtree:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/gestion.css">
+<link rel="stylesheet" href="/botones.css">
+<script src="/botones.js" defer></script>
 </head>
 <body>
 
@@ -54,18 +55,18 @@
       <h2 id="panel-title">Editar boda</h2>
       <button class="btn btn-primary btn-sm" onclick="saveEvent()">Guardar</button>
     </div>
-    <div class="panel-tabs">
-      <div class="panel-tab active" onclick="switchTab('info')">Info</div>
-      <div class="panel-tab" onclick="switchTab('design')">Diseño</div>
-      <div class="panel-tab" onclick="switchTab('challenges')">Retos</div>
-      <div class="panel-tab" onclick="switchTab('links')">Enlaces</div>
+    <div class="panel-tabs" id="pestanas" role="tablist" style="--options:4">
+      <button type="button" class="panel-tab" role="tab" data-pestana="info">Info</button>
+      <button type="button" class="panel-tab" role="tab" data-pestana="design">Diseño</button>
+      <button type="button" class="panel-tab" role="tab" data-pestana="challenges">Retos</button>
+      <button type="button" class="panel-tab" role="tab" data-pestana="links">Enlaces</button>
     </div>
     <div class="panel-body">
 
       <!-- TAB: INFO -->
       <div class="tab-pane active" id="tab-info">
         <div class="field"><label>Nombres de los novios</label><input id="f-names" placeholder="Ana y Carlos" oninput="updateFontPreview(document.getElementById('f-font').value);syncPreview()"></div>
-        <div class="field"><label>Fecha del evento</label><input id="f-date" type="text" placeholder="AAAA-MM-DD"></div>
+        <div class="field"><label>Fecha del evento</label><input id="f-date"></div>
         <div class="field"><label>Dirección web</label><input id="f-slug" placeholder="ana-y-carlos" readonly style="color:var(--muted)"></div>
         <div class="field"><label>Mensaje de bienvenida</label><textarea id="f-welcome" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." rows="3" oninput="syncPreview()"></textarea></div>
         <div class="field"><label>Notas internas</label><textarea id="f-notes" rows="2"></textarea></div>
@@ -79,15 +80,11 @@
       <div class="tab-pane" id="tab-design">
         <div class="field">
           <label>Color principal</label>
-          <div class="color-row">
-            <input type="color" id="f-accent-picker" oninput="syncColor(this.value);syncPreview()">
-            <input type="text" id="f-accent" placeholder="#f2a4ba" oninput="syncColorPicker(this.value);syncPreview()">
-          </div>
-          <div class="swatches" id="swatches"></div>
+          <input id="f-accent" oninput="syncPreview()">
         </div>
         <div class="field">
           <label>Tipografía del título</label>
-          <select id="f-font" onchange="updateFontPreview(this.value);syncPreview()">
+          <select id="f-font" data-letras onchange="updateFontPreview(this.value);syncPreview()">
             <option value="Bodoni Moda">Bodoni Moda (elegante)</option>
             <option value="Playfair Display">Playfair Display (romántica)</option>
             <option value="Cormorant Garamond">Cormorant Garamond (lujosa)</option>
@@ -109,9 +106,9 @@
 
       <!-- TAB: RETOS -->
       <div class="tab-pane" id="tab-challenges">
-        <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px">Arrastra ⠿ para reordenar. Los cambios se reflejan al instante en la vista previa.</p>
+        <p class="ayuda">Cambia el orden con las flechas o arrastrando el número. También puedes mover las tarjetas en la vista previa.</p>
         <div id="challenges-editor"></div>
-        <button class="btn btn-secondary add-challenge-btn" onclick="addChallenge()">+ Añadir reto</button>
+        <button class="btn btn-secondary add-challenge-btn" onclick="editorRetos.anadir()">+ Añadir reto</button>
       </div>
 
       <!-- TAB: ENLACES -->
@@ -172,8 +169,8 @@
     <span class="preview-label">Vista previa en tiempo real</span>
     <iframe id="preview-iframe" src="about:blank" title="Vista previa"></iframe>
     <div class="preview-device-toggle">
-      <button class="preview-device-btn active" id="btn-desktop" onclick="setPreviewDevice('desktop')">Escritorio</button>
-      <button class="preview-device-btn" id="btn-mobile" onclick="setPreviewDevice('mobile')">Móvil</button>
+      <button type="button" class="preview-device-btn active" data-vista="escritorio">Escritorio</button>
+      <button type="button" class="preview-device-btn" data-vista="movil">Móvil</button>
     </div>
   </div><!-- /editor-right -->
 </div><!-- /screen-editor -->
@@ -184,7 +181,7 @@
   <div class="modal-box">
     <h2>Nueva boda</h2>
     <div class="field"><label>Nombres de los novios *</label><input id="new-names" placeholder="Ana y Carlos" oninput="autoSlug()"></div>
-    <div class="field"><label>Fecha del evento</label><input id="new-date" type="text" placeholder="AAAA-MM-DD"></div>
+    <div class="field"><label>Fecha del evento</label><input id="new-date"></div>
     <div class="field"><label>Dirección web</label><input id="new-slug" placeholder="ana-y-carlos"></div>
     <p class="modal-err" id="modal-error" style="display:none"></p>
     <div class="modal-footer">
@@ -196,6 +193,8 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="/campos.js"></script>
+<script src="/editor.js"></script>
 <script>
 const BASE = '';
 let adminKey = '';
@@ -204,7 +203,7 @@ let currentEvent = null;
 let currentChallenges = [];
 let currentBg = 'fondo2';
 
-const ACCENT_SWATCHES = ['#f2a4ba','#b8956a','#a8d8b9','#9bb5d9','#c9a7e8','#e8c07d','#e07d7d','#7dbde8'];
+
 
 // ── AUTH ──────────────────────────────────────────────────────────────
 function login() {
@@ -286,90 +285,59 @@ async function openPanel(slug) {
 
     document.getElementById('panel-title').textContent = currentEvent.names || currentEvent.slug;
     document.getElementById('f-names').value  = currentEvent.names || '';
-    const fpDate = document.getElementById('f-date')._flatpickr;
-    if (fpDate) fpDate.setDate(currentEvent.date || '', false);
-    else document.getElementById('f-date').value = currentEvent.date || '';
+    ponerFecha(document.getElementById('f-date'), currentEvent.date);
     document.getElementById('f-slug').value   = currentEvent.slug;
     document.getElementById('f-welcome').value = currentEvent.welcomeMessage || '';
     document.getElementById('f-notes').value  = currentEvent.adminNotes || '';
     document.getElementById('f-published').checked = !!currentEvent.published;
-    document.getElementById('f-accent').value = currentEvent.accentColor || '#f2a4ba';
-    document.getElementById('f-accent-picker').value = currentEvent.accentColor || '#f2a4ba';
-    document.getElementById('f-font').value   = currentEvent.fontHeading || 'Bodoni Moda';
+    ponerColor(document.getElementById('f-accent'), currentEvent.accentColor);
+    ponerLista(document.getElementById('f-font'), currentEvent.fontHeading || 'Bodoni Moda');
     updateFontPreview(currentEvent.fontHeading || 'Bodoni Moda');
 
-    renderSwatches(currentEvent.accentColor || '#f2a4ba');
     renderBgPresets(currentBg);
-    renderChallenges();
+    editorRetos.cargar(currentChallenges);
     populateLinks(currentEvent);
-    switchTab('info');
+    pestanas.abrir('info');
 
     document.getElementById('screen-dashboard').style.display = 'none';
     const editor = document.getElementById('screen-editor');
     editor.style.display = 'flex';
-    loadPreview(currentEvent.slug);
+    vistaPrevia.abrir(currentEvent.slug);
 }
 
 function closeEditor() {
     document.getElementById('screen-editor').style.display = 'none';
     document.getElementById('screen-dashboard').style.display = 'flex';
-    document.getElementById('preview-iframe').src = 'about:blank';
+    vistaPrevia.cerrar();
     currentEvent = null;
 }
 
-function loadPreview(slug) {
-    try {
-        const sessionKey = `gymkana_boda_${slug}_session`;
-        const sessionVal = JSON.stringify({ name: 'Preview', event: slug, at: Date.now() });
-        localStorage.setItem(sessionKey, sessionVal);
-    } catch (e) {}
-    const iframe = document.getElementById('preview-iframe');
-    iframe.onload = () => { syncPreview(); iframe.onload = null; };
-    iframe.src = `/boda/${slug}`;
-}
+let pestanaActual = 'info';
+const pestanas = crearPestanas(document.getElementById('pestanas'), (nombre) => {
+    pestanaActual = nombre;
+    syncPreview();
+});
 
-function syncPreview() {
-    const iframe = document.getElementById('preview-iframe');
-    if (!iframe.contentWindow || !currentEvent) return;
-    const cfg = {
+const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), {
+    leer: () => ({
+        screen: pestanaActual === 'info' ? 'welcome' : 'challenges',
         names: document.getElementById('f-names').value.trim(),
         welcomeMessage: document.getElementById('f-welcome').value.trim(),
-        accentColor: document.getElementById('f-accent').value.trim() || '#f2a4ba',
+        accentColor: document.getElementById('f-accent').value,
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
         bgImage: currentEvent.bgImage || null,
-        challenges: JSON.parse(JSON.stringify(currentChallenges)),
-    };
-    iframe.contentWindow.postMessage({ type: 'PREVIEW_CONFIG', config: cfg }, '*');
-}
+        challenges: currentChallenges,
+    }),
+    alMover: (id, dir) => editorRetos.mover(id, dir)
+});
 
-function setPreviewDevice(mode) {
-    const iframe = document.getElementById('preview-iframe');
-    document.getElementById('btn-desktop').classList.toggle('active', mode === 'desktop');
-    document.getElementById('btn-mobile').classList.toggle('active', mode === 'mobile');
-    if (mode === 'mobile') {
-        iframe.style.width = '390px';
-        iframe.style.height = '844px';
-        iframe.style.position = 'relative';
-        iframe.style.borderRadius = '28px';
-        iframe.style.boxShadow = '0 0 0 8px rgba(255,255,255,.08)';
-    } else {
-        iframe.style.width = '';
-        iframe.style.height = '';
-        iframe.style.position = 'absolute';
-        iframe.style.borderRadius = '';
-        iframe.style.boxShadow = '';
-    }
-}
+function syncPreview() { vistaPrevia.enviar(); }
 
-function switchTab(name) {
-    document.querySelectorAll('.panel-tab').forEach((t, i) => {
-        const names = ['info','design','challenges','links'];
-        t.classList.toggle('active', names[i] === name);
-    });
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-}
+const editorRetos = crearEditorRetos(document.getElementById('challenges-editor'), {
+    alCambiar: (id) => vistaPrevia.enviar(id),
+    avisar: (texto) => showToast(texto, 'error')
+});
 
 function populateLinks(e) {
     const base = window.location.origin;
@@ -394,7 +362,7 @@ async function saveEvent() {
         welcomeMessage: document.getElementById('f-welcome').value.trim(),
         adminNotes: document.getElementById('f-notes').value.trim(),
         published: document.getElementById('f-published').checked,
-        accentColor: document.getElementById('f-accent').value.trim() || '#f2a4ba',
+        accentColor: document.getElementById('f-accent').value,
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
         bgImage: currentEvent.bgImage || null,
@@ -424,8 +392,7 @@ async function deleteEvent() {
 // ── NUEVA BODA ────────────────────────────────────────────────────────
 function openNewModal() {
     document.getElementById('new-names').value = '';
-    const fpNew = document.getElementById('new-date')._flatpickr;
-    if (fpNew) fpNew.clear(); else document.getElementById('new-date').value = '';
+    ponerFecha(document.getElementById('new-date'), '');
     document.getElementById('new-slug').value = '';
     showModalError('');
     document.getElementById('modal').style.display = 'flex';
@@ -485,29 +452,6 @@ function updateFontPreview(fontFamily) {
     el.textContent = names || 'Ana & Carlos';
 }
 
-function renderSwatches(active) {
-    document.getElementById('swatches').innerHTML = ACCENT_SWATCHES.map(c =>
-        `<div class="swatch ${c === active ? 'selected' : ''}" style="background:${c}" onclick="pickSwatch('${c}')"></div>`
-    ).join('');
-}
-
-function pickSwatch(c) {
-    document.getElementById('f-accent').value = c;
-    document.getElementById('f-accent-picker').value = c;
-    renderSwatches(c);
-    syncPreview();
-}
-
-function syncColor(v) {
-    document.getElementById('f-accent').value = v;
-    renderSwatches(v);
-}
-
-function syncColorPicker(v) {
-    if (/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById('f-accent-picker').value = v;
-    renderSwatches(v);
-}
-
 function renderBgPresets(active) {
     document.querySelectorAll('.bg-preset').forEach(el => {
         el.classList.toggle('selected', el.dataset.preset === active);
@@ -518,94 +462,6 @@ function selectBg(preset) {
     currentBg = preset;
     renderBgPresets(preset);
     syncPreview();
-}
-
-// ── RETOS ─────────────────────────────────────────────────────────────
-let dragSrcIdx = null;
-
-function renderChallenges() {
-    const container = document.getElementById('challenges-editor');
-    container.innerHTML = currentChallenges.map((c, i) => `
-        <div class="challenge-item" id="ci-${i}" draggable="true"
-             ondragstart="onDragStart(event,${i})"
-             ondragover="onDragOver(event,${i})"
-             ondrop="onDrop(event,${i})"
-             ondragend="onDragEnd()">
-            <div class="challenge-item-header">
-                <span class="drag-handle" title="Arrastrar para reordenar">⠿</span>
-                <span class="challenge-num">#${i + 1}</span>
-                <input class="challenge-emoji-input" value="${esc(c.emoji)}" oninput="updateChallenge(${i},'emoji',this.value)" maxlength="4">
-                <input style="flex:1" value="${esc(c.title)}" oninput="updateChallenge(${i},'title',this.value)" placeholder="Título">
-                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:var(--danger);flex-shrink:0">✕</button>
-            </div>
-            <div class="field" style="margin-bottom:8px">
-                <textarea rows="2" oninput="updateChallenge(${i},'description',this.value)">${esc(c.description)}</textarea>
-            </div>
-            <div class="field challenge-tip" style="margin-bottom:0">
-                <label>Consejos (uno por línea)</label>
-                <textarea rows="2" oninput="updateChallenge(${i},'tips',this.value)">${(c.tips||[]).join('\n')}</textarea>
-            </div>
-        </div>
-    `).join('');
-}
-
-function onDragStart(e, i) {
-    dragSrcIdx = i;
-    document.getElementById('ci-' + i).classList.add('dragging');
-    e.dataTransfer.effectAllowed = 'move';
-}
-
-function onDragOver(e, i) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    document.querySelectorAll('.challenge-item').forEach(el => el.classList.remove('drag-over'));
-    if (i !== dragSrcIdx) document.getElementById('ci-' + i).classList.add('drag-over');
-}
-
-function onDrop(e, i) {
-    e.preventDefault();
-    if (dragSrcIdx === null || dragSrcIdx === i) return;
-    const moved = currentChallenges.splice(dragSrcIdx, 1)[0];
-    currentChallenges.splice(i, 0, moved);
-    dragSrcIdx = null;
-    renderChallenges();
-    syncPreview();
-}
-
-function onDragEnd() {
-    dragSrcIdx = null;
-    document.querySelectorAll('.challenge-item').forEach(el => {
-        el.classList.remove('dragging', 'drag-over');
-    });
-}
-
-function updateChallenge(i, field, value) {
-    if (field === 'tips') {
-        currentChallenges[i].tips = value.split('\n').filter(l => l.trim());
-    } else {
-        currentChallenges[i][field] = value;
-    }
-}
-
-function addChallenge() {
-    const id = (currentChallenges.reduce((m, c) => Math.max(m, c.id || 0), 0)) + 1;
-    currentChallenges.push({ id, emoji: '📸', title: 'Nuevo reto', description: 'Descripción del reto.', tips: [] });
-    renderChallenges();
-    syncPreview();
-}
-
-function removeChallenge(i) {
-    if (currentChallenges.length <= 1) { showToast('Debe haber al menos un reto', 'error'); return; }
-    currentChallenges.splice(i, 1);
-    renderChallenges();
-    syncPreview();
-}
-
-function moveChallenge(i, dir) {
-    const j = i + dir;
-    if (j < 0 || j >= currentChallenges.length) return;
-    [currentChallenges[i], currentChallenges[j]] = [currentChallenges[j], currentChallenges[i]];
-    renderChallenges();
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────
@@ -639,13 +495,12 @@ function showToast(msg, type) {
 }
 
 // ── INIT ──────────────────────────────────────────────────────────────
+crearCampoFecha(document.getElementById('new-date'));
+crearCampoFecha(document.getElementById('f-date'));
+crearCampoColor(document.getElementById('f-accent'));
+crearLista(document.getElementById('f-font'));
 const saved = sessionStorage.getItem('adminKey');
 if (saved) { adminKey = saved; loadEvents(); }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-<script>
-flatpickr('#new-date', { dateFormat: 'Y-m-d', disableMobile: true, allowInput: true });
-flatpickr('#f-date',   { dateFormat: 'Y-m-d', disableMobile: true, allowInput: true });
 </script>
 </body>
 </html>

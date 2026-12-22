@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Personaliza vuestra boda · Gincana</title>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Figtree:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/gestion.css">
+<link rel="stylesheet" href="/botones.css">
+<script src="/botones.js" defer></script>
 </head>
 <body>
 
@@ -31,35 +33,34 @@
     <h1 id="editor-title">Vuestra Boda</h1>
     <button class="btn btn-primary btn-sm" onclick="saveAll()">Guardar cambios</button>
   </div>
+  <div class="panel-tabs" id="pestanas" role="tablist" style="--options:3">
+    <button type="button" class="panel-tab" role="tab" data-pestana="info">Información</button>
+    <button type="button" class="panel-tab" role="tab" data-pestana="design">Diseño</button>
+    <button type="button" class="panel-tab" role="tab" data-pestana="challenges">Retos</button>
+  </div>
   <div class="editor-scroll">
 
     <!-- BODA INFO -->
-    <div class="section-card">
-      <h2>Información de la boda</h2>
+    <div class="tab-pane" id="tab-info">
       <div class="field"><label>Vuestros nombres</label><input id="e-names" placeholder="Ana y Carlos" oninput="syncPreview()"></div>
-      <div class="field"><label>Fecha</label><input id="e-date" type="date"></div>
+      <div class="field"><label>Fecha</label><input id="e-date"></div>
       <div class="field"><label>Mensaje de bienvenida para los invitados</label><textarea id="e-welcome" rows="3" placeholder="¡Bienvenidos a nuestra boda! Haced fotos y pasadlo genial." oninput="syncPreview()"></textarea></div>
     </div>
 
     <!-- DISEÑO -->
-    <div class="section-card">
-      <h2>Diseño de la aplicación</h2>
+    <div class="tab-pane" id="tab-design">
       <div class="field">
         <label>Color principal</label>
-        <div class="color-row">
-          <input type="color" id="e-accent-picker" oninput="syncColor(this.value)">
-          <input type="text" id="e-accent" placeholder="#f2a4ba" oninput="syncColorPicker(this.value)">
-        </div>
-        <div class="swatches" id="swatches"></div>
+        <input id="e-accent" oninput="syncPreview()">
       </div>
       <div class="field">
         <label>Tipografía del título</label>
-        <select id="e-font" onchange="syncPreview()">
-          <option value="Bodoni Moda">Bodoni Moda — Clásica y elegante</option>
-          <option value="Playfair Display">Playfair Display — Romántica</option>
-          <option value="Cormorant Garamond">Cormorant Garamond — Lujosa</option>
-          <option value="Dancing Script">Dancing Script — Cursiva</option>
-          <option value="DM Sans">DM Sans — Moderna y limpia</option>
+        <select id="e-font" data-letras onchange="syncPreview()">
+          <option value="Bodoni Moda">Bodoni Moda (elegante)</option>
+          <option value="Playfair Display">Playfair Display (romántica)</option>
+          <option value="Cormorant Garamond">Cormorant Garamond (lujosa)</option>
+          <option value="Dancing Script">Dancing Script (cursiva)</option>
+          <option value="DM Sans">DM Sans (moderna)</option>
         </select>
       </div>
       <div class="field">
@@ -91,30 +92,32 @@
     </div>
 
     <!-- RETOS -->
-    <div class="section-card">
-      <h2>Retos fotográficos</h2>
-      <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px">Personaliza el título, descripción y emoji de cada reto. Puedes añadir o eliminar retos según lo que mejor encaje con vuestra boda.</p>
+    <div class="tab-pane" id="tab-challenges">
+      <p class="ayuda">Cambiad el orden con las flechas o arrastrando el número. También podéis mover las tarjetas en la vista previa.</p>
       <div id="challenges-editor"></div>
-      <button class="btn btn-secondary add-challenge-btn" onclick="addChallenge()">+ Añadir reto</button>
+      <button class="btn btn-secondary add-challenge-btn" onclick="editorRetos.anadir()">+ Añadir reto</button>
     </div>
 
-
-    <div style="height:40px"></div>
   </div><!-- /editor-scroll -->
   </div><!-- /editor-left -->
   <div class="editor-right-preview">
     <span class="preview-label">Vista previa en tiempo real</span>
     <iframe id="preview-iframe" src="about:blank" title="Vista previa de la gincana"></iframe>
     <div class="preview-device-toggle">
-      <button class="preview-device-btn active" id="btn-desktop" onclick="setPreviewDevice('desktop')">Escritorio</button>
-      <button class="preview-device-btn" id="btn-mobile" onclick="setPreviewDevice('mobile')">Móvil</button>
+      <button type="button" class="preview-device-btn active" data-vista="escritorio">Escritorio</button>
+      <button type="button" class="preview-device-btn" data-vista="movil">Móvil</button>
     </div>
   </div><!-- /editor-right-preview -->
 </div><!-- /screen-editor -->
 
 <div class="toast" id="toast"></div>
 
+<script src="/campos.js"></script>
+<script src="/editor.js"></script>
 <script>
+crearCampoFecha(document.getElementById('e-date'));
+crearCampoColor(document.getElementById('e-accent'));
+crearLista(document.getElementById('e-font'));
 const params = new URLSearchParams(location.search);
 const EVENT_ID = params.get('event') || '';
 const CLIENT_KEY = params.get('key') || '';
@@ -124,7 +127,32 @@ let currentBg = 'fondo2';
 let currentChallenges = [];
 let bgImageUrl = null;
 
-const ACCENT_SWATCHES = ['#f2a4ba','#b8956a','#a8d8b9','#9bb5d9','#c9a7e8','#e8c07d','#e07d7d','#7dbde8'];
+let pestanaActual = 'info';
+const pestanas = crearPestanas(document.getElementById('pestanas'), (nombre) => {
+    pestanaActual = nombre;
+    syncPreview();
+});
+
+const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), {
+    leer: () => ({
+        screen: pestanaActual === 'info' ? 'welcome' : 'challenges',
+        names: document.getElementById('e-names').value.trim(),
+        welcomeMessage: document.getElementById('e-welcome').value.trim(),
+        accentColor: document.getElementById('e-accent').value,
+        fontHeading: document.getElementById('e-font').value,
+        bgPreset: currentBg,
+        bgImage: bgImageUrl,
+        challenges: currentChallenges,
+    }),
+    alMover: (id, dir) => editorRetos.mover(id, dir)
+});
+
+function syncPreview() { vistaPrevia.enviar(); }
+
+const editorRetos = crearEditorRetos(document.getElementById('challenges-editor'), {
+    alCambiar: (id) => vistaPrevia.enviar(id),
+    avisar: (texto) => showToast(texto, 'error')
+});
 
 // ── ACCESS ────────────────────────────────────────────────────────────
 document.getElementById('gate-key').addEventListener('keydown', e => { if (e.key === 'Enter') checkAccess(); });
@@ -174,19 +202,18 @@ function initEditor(c) {
 
     document.getElementById('editor-title').textContent = c.names || 'Vuestra Boda';
     document.getElementById('e-names').value   = c.names || '';
-    document.getElementById('e-date').value    = c.date || '';
+    ponerFecha(document.getElementById('e-date'), c.date);
     document.getElementById('e-welcome').value = c.welcomeMessage || '';
-    document.getElementById('e-accent').value  = c.accentColor || '#f2a4ba';
-    document.getElementById('e-accent-picker').value = c.accentColor || '#f2a4ba';
-    document.getElementById('e-font').value    = c.fontHeading || 'Bodoni Moda';
+    ponerColor(document.getElementById('e-accent'), c.accentColor);
+    ponerLista(document.getElementById('e-font'), c.fontHeading || 'Bodoni Moda');
 
-    renderSwatches(c.accentColor || '#f2a4ba');
     renderBgPresets(currentBg);
-    renderChallenges();
+    editorRetos.cargar(currentChallenges);
+    pestanas.abrir('info');
 
     document.getElementById('screen-gate').style.display = 'none';
     document.getElementById('screen-editor').style.display = 'flex';
-    initPreview();
+    vistaPrevia.abrir(EVENT_ID);
 }
 
 // ── SAVE ──────────────────────────────────────────────────────────────
@@ -195,7 +222,7 @@ async function saveAll() {
         names: document.getElementById('e-names').value.trim(),
         date: document.getElementById('e-date').value,
         welcomeMessage: document.getElementById('e-welcome').value.trim(),
-        accentColor: document.getElementById('e-accent').value.trim() || '#f2a4ba',
+        accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
         bgImage: bgImageUrl,
@@ -218,33 +245,6 @@ async function saveAll() {
 }
 
 // ── DESIGN ────────────────────────────────────────────────────────────
-function renderSwatches(active) {
-    document.getElementById('swatches').innerHTML = ACCENT_SWATCHES.map(c =>
-        `<div class="swatch ${c === active ? 'selected' : ''}" style="background:${c}" onclick="pickSwatch('${c}')"></div>`
-    ).join('');
-}
-
-function pickSwatch(c) {
-    document.getElementById('e-accent').value = c;
-    document.getElementById('e-accent-picker').value = c;
-    renderSwatches(c);
-    syncPreview();
-}
-
-function syncColor(v) {
-    document.getElementById('e-accent').value = v;
-    renderSwatches(v);
-    syncPreview();
-}
-
-function syncColorPicker(v) {
-    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
-        document.getElementById('e-accent-picker').value = v;
-        syncPreview();
-    }
-    renderSwatches(v);
-}
-
 function renderBgPresets(active) {
     document.querySelectorAll('.bg-preset').forEach(el => {
         el.classList.toggle('selected', el.dataset.preset === active);
@@ -276,108 +276,6 @@ async function handleBgUpload(input) {
     document.querySelectorAll('.bg-preset').forEach(el => el.classList.remove('selected'));
     hint.textContent = 'Imagen subida correctamente ✓';
     syncPreview();
-}
-
-// ── RETOS ─────────────────────────────────────────────────────────────
-function renderChallenges() {
-    const container = document.getElementById('challenges-editor');
-    container.innerHTML = currentChallenges.map((c, i) => `
-        <div class="challenge-item">
-            <div class="challenge-item-header">
-                <span class="challenge-num">#${i + 1}</span>
-                <input class="challenge-emoji-input" value="${esc(c.emoji)}" oninput="updateChallenge(${i},'emoji',this.value)" maxlength="4">
-                <input style="flex:1" value="${esc(c.title)}" oninput="updateChallenge(${i},'title',this.value)" placeholder="Título del reto">
-            </div>
-            <div class="field" style="margin-bottom:8px">
-                <label>Descripción</label>
-                <textarea rows="2" oninput="updateChallenge(${i},'description',this.value)">${esc(c.description)}</textarea>
-            </div>
-            <div class="challenge-actions">
-                ${i > 0 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},-1)">↑</button>` : ''}
-                ${i < currentChallenges.length - 1 ? `<button class="btn btn-secondary btn-sm" onclick="moveChallenge(${i},1)">↓</button>` : ''}
-                <button class="btn btn-secondary btn-sm" onclick="removeChallenge(${i})" style="color:var(--danger)">Eliminar</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function addChallenge() {
-    const id = (currentChallenges.reduce((m, c) => Math.max(m, c.id || 0), 0)) + 1;
-    currentChallenges.push({ id, emoji: '📸', title: 'Nuevo reto', description: 'Descripción del reto.', tips: [] });
-    renderChallenges();
-    syncPreview();
-    requestAnimationFrame(() => {
-        const items = document.querySelectorAll('.challenge-item');
-        items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-}
-
-function removeChallenge(i) {
-    if (currentChallenges.length <= 1) { showToast('Debe haber al menos un reto', 'error'); return; }
-    currentChallenges.splice(i, 1);
-    renderChallenges();
-    syncPreview();
-}
-
-function moveChallenge(i, dir) {
-    const j = i + dir;
-    if (j < 0 || j >= currentChallenges.length) return;
-    [currentChallenges[i], currentChallenges[j]] = [currentChallenges[j], currentChallenges[i]];
-    renderChallenges();
-    syncPreview();
-}
-
-function updateChallenge(i, field, value) {
-    currentChallenges[i][field] = value;
-    syncPreview();
-}
-
-
-// ── UTILS ─────────────────────────────────────────────────────────────
-function esc(s) {
-    return String(s == null ? '' : s)
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── PREVIEW ───────────────────────────────────────────────────────────
-let previewIframe = null;
-let previewReady = false;
-
-function initPreview() {
-    previewIframe = document.getElementById('preview-iframe');
-    previewIframe.src = `/?event=${encodeURIComponent(EVENT_ID)}`;
-    previewIframe.addEventListener('load', () => {
-        previewReady = true;
-        syncPreview();
-    });
-}
-
-function syncPreview() {
-    if (!previewIframe || !previewReady) return;
-    previewIframe.contentWindow.postMessage({
-        type: 'PREVIEW_CONFIG',
-        config: {
-            names: document.getElementById('e-names').value.trim(),
-            date: document.getElementById('e-date').value,
-            welcomeMessage: document.getElementById('e-welcome').value.trim(),
-            accentColor: document.getElementById('e-accent').value.trim() || '#f2a4ba',
-            fontHeading: document.getElementById('e-font').value,
-            bgPreset: currentBg,
-            bgImage: bgImageUrl,
-            challenges: currentChallenges,
-        }
-    }, '*');
-}
-
-function setPreviewDevice(device) {
-    const iframe = document.getElementById('preview-iframe');
-    document.getElementById('btn-desktop').classList.toggle('active', device === 'desktop');
-    document.getElementById('btn-mobile').classList.toggle('active', device === 'mobile');
-    if (device === 'mobile') {
-        iframe.style.cssText = 'width:375px;height:812px;border:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 20px 60px rgba(0,0,0,.2);border-radius:20px';
-    } else {
-        iframe.style.cssText = 'width:100%;height:100%;border:none;position:absolute;inset:0';
-    }
 }
 
 let toastTimer;
