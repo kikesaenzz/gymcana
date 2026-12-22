@@ -10,6 +10,7 @@ Web de retos fotográficos para invitados de la boda: cada invitado se registra 
 ├── styles.css        # Estilos (tema oscuro, efecto glass, fondo con ruido)
 ├── app.js            # Lógica: retos, cámara/galería, subida, galería y registro
 ├── botones.css/.js   # Efecto de los botones, común a todas las páginas
+├── movimiento.css/.js # Cargas y cambios de vista de toda la web
 ├── campos.js         # Campos de fecha, lista y color (/admin y /setup)
 ├── editor.js         # Pestañas, retos y vista previa (/admin y /setup)
 ├── demo.js           # Boda de ejemplo: datos ficticios, sin servidor

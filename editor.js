@@ -8,7 +8,11 @@
 // Cada botón lleva data-pestana="x" y muestra el bloque #tab-x
 window.crearPestanas = function (nav, alCambiar) {
     const botones = [...nav.querySelectorAll('[data-pestana]')];
+    let actual = 0;
     function abrir(nombre) {
+        const nueva = botones.findIndex(b => b.dataset.pestana === nombre);
+        document.getElementById(`tab-${nombre}`).style.setProperty('--desde', `${Math.sign(nueva - actual) * 28}px`);
+        actual = nueva;
         botones.forEach(b => {
             const activa = b.dataset.pestana === nombre;
             b.classList.toggle('active', activa);
@@ -37,9 +41,11 @@ window.crearVistaPrevia = function (marco, { leer, alMover }) {
 
     window.addEventListener('message', (ev) => {
         if (ev.source !== marco.contentWindow || ev.origin !== location.origin || !ev.data) return;
-        if (ev.data.type === 'PREVIEW_READY') { lista = true; enviar(); }
+        if (ev.data.type === 'PREVIEW_READY') { lista = true; marco.classList.add('lista'); enviar(); }
         if (ev.data.type === 'PREVIEW_MOVE') alMover(ev.data.id, ev.data.dir);
     });
+    // También si la app no llegase a avisar: el marco no puede quedarse oculto
+    marco.addEventListener('load', () => { if (marco.src !== 'about:blank') marco.classList.add('lista'); });
     caja.querySelector('.preview-device-toggle').addEventListener('click', (ev) => {
         const b = ev.target.closest('[data-vista]');
         if (!b) return;
@@ -49,8 +55,8 @@ window.crearVistaPrevia = function (marco, { leer, alMover }) {
 
     return {
         enviar,
-        abrir(slug) { lista = false; marco.src = `/boda/${encodeURIComponent(slug)}?previa=1`; },
-        cerrar() { lista = false; marco.src = 'about:blank'; }
+        abrir(slug) { lista = false; marco.classList.remove('lista'); marco.src = `/boda/${encodeURIComponent(slug)}?previa=1`; },
+        cerrar() { lista = false; marco.classList.remove('lista'); marco.src = 'about:blank'; }
     };
 };
 

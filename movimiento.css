@@ -1,0 +1,118 @@
+/* ============================================================
+   MOVIMIENTO — cargas y cambios de vista de toda la web
+   Un criterio: lo que se abre crece desde donde se ha pulsado, lo
+   que espera enseña su silueta y nada aparece ni se va de golpe.
+   ============================================================ */
+
+/* ── Primera carga ──
+   Con html.cargando solo se ven los anillos; al terminar entra ya la
+   pantalla definitiva. Se espera un poco antes de enseñarlos para que
+   una carga rápida no parpadee. */
+html::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    margin: auto;
+    width: 92px;
+    height: 118px;
+    background: url('/anillos.png') center / contain no-repeat;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0s 0.3s;
+}
+html.cargando::after {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s ease 0.25s, visibility 0s;
+    animation: latido 1.8s ease-in-out infinite;
+}
+html.cargando :is(.screen, #screen-gate, #screen-login) { display: none; }
+@keyframes latido { 50% { transform: scale(1.07) translateY(-4px); } }
+
+/* ── Siluetas mientras llegan los datos ── */
+.silueta {
+    border-radius: var(--r-sm);
+    background: linear-gradient(100deg, rgba(110, 100, 125, 0.1) 35%, rgba(255, 255, 255, 0.75) 50%, rgba(110, 100, 125, 0.1) 65%) 0 0 / 250% 100%;
+    animation: brillo 1.4s linear infinite;
+}
+.silueta-foto { aspect-ratio: 1; }
+.silueta-fila { height: 46px; border-radius: 14px; }
+.silueta-boda { height: 74px; border-radius: var(--r-lg); }
+.silueta-dato { height: 72px; border-radius: 22px; }
+.silueta-texto { height: 14px; margin: 5px 0; }
+@keyframes brillo { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+
+/* ── Cambio de vista (panel y página de los novios) ── */
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--glide); }
+::view-transition-old(root) { animation: vista-sale 0.2s ease both; }
+::view-transition-new(root) { animation: vista-entra 0.4s ease 0.08s both; }
+/* La ficha de la boda se convierte en su editor, sin estirar el texto */
+::view-transition-group(boda) { overflow: clip; border-radius: var(--r-lg); }
+::view-transition-image-pair(boda) { isolation: auto; }
+::view-transition-old(boda), ::view-transition-new(boda) { height: 100%; object-fit: cover; object-position: 0 0; }
+::view-transition-old(boda) { animation: vista-sale 0.2s ease both; }
+::view-transition-new(boda) { animation: vista-entra 0.35s ease 0.06s both; }
+::view-transition-new(previa) { animation: previa-entra 0.55s var(--glide) both; }
+::view-transition-old(previa) { animation: previa-sale 0.3s ease both; }
+@keyframes vista-sale { to { opacity: 0; } }
+@keyframes vista-entra { from { opacity: 0; } }
+@keyframes previa-entra { from { opacity: 0; transform: translateX(60px) scale(0.97); } }
+@keyframes previa-sale { to { opacity: 0; transform: translateX(40px) scale(0.98); } }
+
+#screen-editor .editor-left { view-transition-name: boda; }
+#screen-editor :is(.editor-right, .editor-right-preview) { view-transition-name: previa; }
+/* Con cambio de vista no hacen falta las entradas propias */
+html.con-vistas #screen-editor :is(.editor-left, .editor-right, .editor-right-preview) { animation: none; }
+
+.event-card.abriendo { pointer-events: none; }
+.event-card.abriendo .event-card-icon { animation: latido 0.9s ease-in-out infinite; }
+
+/* La app aparece en la vista previa cuando está lista, sin destello blanco */
+#preview-iframe { opacity: 0; transition: opacity 0.4s ease; }
+#preview-iframe.lista { opacity: 1; }
+
+/* ── Pestañas: el contenido llega desde el lado de la pestaña ── */
+.tab-pane.active { animation: pestana 0.38s var(--glide); }
+@keyframes pestana { from { opacity: 0; transform: translateX(var(--desde, 0)); } }
+
+/* ── Ventana de nueva boda: también se anima al cerrarse ── */
+#modal { opacity: 0; transition: opacity 0.22s ease, display 0.22s allow-discrete; }
+#modal .modal-overlay { animation: none; }
+#modal .modal-box { animation: none; transform: translateY(20px) scale(0.97); transition: transform 0.22s ease-in; }
+#modal.abierto { display: flex; opacity: 1; }
+#modal.abierto .modal-box { transform: none; transition: transform 0.5s var(--glide); }
+@starting-style {
+    #modal.abierto { opacity: 0; }
+    #modal.abierto .modal-box { transform: translateY(46px) scale(0.92); }
+}
+
+/* ── Avisos y estados ── */
+.negar { animation: negar 0.4s ease; }
+@keyframes negar { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+[aria-busy=true] { pointer-events: none; }
+button[aria-busy=true]::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { rotate: 360deg; } }
+
+/* Lista de invitados: las primeras filas entran una tras otra */
+#tbody tr { animation: vista-entra 0.4s ease backwards; animation-delay: calc(min(var(--i, 0), 12) * 0.03s); }
+
+/* ── Visor de fotos: la imagen sale de su miniatura (app.js) ── */
+.photo-lightbox.active img { animation: none; }
+.photo-lightbox img { transition: scale 0.3s ease; }
+.photo-lightbox:not(.active) img { scale: 0.94; }
+
+@media (prefers-reduced-motion: reduce) {
+    html.cargando::after, .silueta, .tab-pane.active, .negar, #tbody tr, .event-card.abriendo .event-card-icon { animation: none; }
+    #modal, #modal .modal-box, #preview-iframe, .photo-lightbox img { transition: none; }
+}
