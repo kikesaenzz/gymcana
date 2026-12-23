@@ -86,13 +86,6 @@
           <input id="f-accent" oninput="cambiarColor()">
         </div>
         <div class="field">
-          <div class="toggle-row">
-            <label for="f-ajuego">Colores a juego con el fondo</label>
-            <input type="checkbox" id="f-ajuego">
-          </div>
-          <p class="bg-upload-hint">Los bloques de los retos y el color principal se adaptan al fondo elegido.</p>
-        </div>
-        <div class="field">
           <label>Tipografía del título</label>
           <select id="f-font" data-letras onchange="updateFontPreview(this.value);syncPreview()">
             <option value="Bodoni Moda">Bodoni Moda (elegante)</option>
@@ -339,7 +332,6 @@ async function openPanel(slug) {
 
     ponerColor(document.getElementById('f-bgcolor'), currentEvent.bgColor);
     fondos.olvidarFoto();
-    aJuego.cargar(currentEvent.blockColors);
     vestirEditor(document.getElementById('f-accent').value);
     mostrarFondo();
     editorRetos.cargar(currentChallenges);
@@ -393,7 +385,6 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
         bgColor: document.getElementById('f-bgcolor').value,
-        blockColors: aJuego.valor(),
         bgImage: currentEvent.bgImage || null,
         challenges: currentChallenges,
     }),
@@ -434,7 +425,6 @@ async function saveEvent() {
         fontHeading: document.getElementById('f-font').value,
         bgPreset: currentBg,
         bgColor: document.getElementById('f-bgcolor').value,
-        blockColors: aJuego.valor(),
         bgImage: currentEvent.bgImage || null,
         logo: currentEvent.logo || null,
         challenges: currentChallenges,
@@ -532,13 +522,6 @@ const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, ima
     syncPreview();
 });
 
-const aJuego = crearAJuego(document.getElementById('f-ajuego'), {
-    leer: () => ({ url: currentEvent.bgImage || `/${currentBg || 'fondo2'}.jpg`, tinte: colorDeFondo(document.getElementById('f-bgcolor').value) }),
-    campo: document.getElementById('f-accent'),
-    alCambiar: cambiarColor,
-    avisar: (texto) => showToast(texto, 'error')
-});
-
 // El color principal viste botones y detalles; el fondo tiene su propio color
 function cambiarColor() {
     vestirEditor(document.getElementById('f-accent').value);
@@ -547,7 +530,6 @@ function cambiarColor() {
 
 function mostrarFondo() {
     fondos.mostrar({ preset: currentBg, imagen: currentEvent.bgImage, color: colorDeFondo(document.getElementById('f-bgcolor').value) });
-    aJuego.alCambiarFondo();
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────────

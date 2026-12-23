@@ -58,13 +58,6 @@
         <input id="e-accent" oninput="cambiarColor()">
       </div>
       <div class="field">
-        <div class="toggle-row">
-          <label for="e-ajuego">Colores a juego con el fondo</label>
-          <input type="checkbox" id="e-ajuego">
-        </div>
-        <p class="bg-upload-hint">Los bloques de los retos y el color principal se adaptan al fondo que elijáis.</p>
-      </div>
-      <div class="field">
         <label>Tipografía del título</label>
         <select id="e-font" data-letras onchange="syncPreview()">
           <option value="Bodoni Moda">Bodoni Moda (elegante)</option>
@@ -166,7 +159,6 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
         bgColor: document.getElementById('e-bgcolor').value,
-        blockColors: aJuego.valor(),
         bgImage: bgImageUrl,
         challenges: currentChallenges,
     }),
@@ -248,7 +240,6 @@ function initEditor(c) {
 
     ponerColor(document.getElementById('e-bgcolor'), c.bgColor);
     fondos.olvidarFoto();
-    aJuego.cargar(c.blockColors);
     vestirEditor(document.getElementById('e-accent').value);
     mostrarFondo();
     editorRetos.cargar(currentChallenges);
@@ -273,7 +264,6 @@ async function saveAll() {
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
         bgColor: document.getElementById('e-bgcolor').value,
-        blockColors: aJuego.valor(),
         bgImage: bgImageUrl,
         challenges: currentChallenges,
         qr: editorQR.valor(),
@@ -300,13 +290,6 @@ const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, ima
     syncPreview();
 });
 
-const aJuego = crearAJuego(document.getElementById('e-ajuego'), {
-    leer: () => ({ url: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`, tinte: colorDeFondo(document.getElementById('e-bgcolor').value) }),
-    campo: document.getElementById('e-accent'),
-    alCambiar: cambiarColor,
-    avisar: (texto) => showToast(texto, 'error')
-});
-
 // El color principal viste botones y detalles; el fondo tiene su propio color
 function cambiarColor() {
     vestirEditor(document.getElementById('e-accent').value);
@@ -315,7 +298,6 @@ function cambiarColor() {
 
 function mostrarFondo() {
     fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value) });
-    aJuego.alCambiarFondo();
 }
 
 async function handleBgUpload(input) {

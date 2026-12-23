@@ -330,8 +330,6 @@ const flotante = (function () {
         return `#${canal(5)}${canal(3)}${canal(1)}`;
     }
 
-    window.colorHsv = { leer: aHsv, escribir: aHex };
-
     window.ponerColor = function (input, valor) {
         const hex = VALIDO.test(valor || '') ? valor.toLowerCase() : 'fondo' in input.dataset ? '' : '#f2a4ba';
         input.value = hex;

@@ -4,7 +4,6 @@
 //   crearVistaPrevia(marco, opciones)        la app con los cambios sin guardar
 //   crearEditorRetos(contenedor, opciones)   lista de retos
 //   crearFondos(contenedor, alElegir)        galería de fondos
-//   crearAJuego(casilla, opciones)           colores sacados del fondo
 // ============================================================
 
 // Cada botón lleva data-pestana="x" y muestra el bloque #tab-x
@@ -282,101 +281,5 @@ window.crearFondos = function (contenedor, alElegir) {
             raiz.setProperty('--fondo', `url("${new URL(imagen || `/${elegido}.jpg`, location.origin).href}")`);
         },
         olvidarFoto() { foto = null; }
-    };
-};
-
-// Colores a juego con un fondo: { principal, bloques: [claro, claro] }. Se
-// reparten los píxeles por tono y mandan los dos más presentes; con un fondo
-// teñido basta el tinte.
-async function coloresDelFondo(url, tinte) {
-    const TRAMOS = 24;
-    const tramos = Array.from({ length: TRAMOS }, () => ({ peso: 0, x: 0, y: 0, s: 0 }));
-    const sumar = ({ h, s, v }) => {
-        const t = tramos[Math.floor(h / 360 * TRAMOS) % TRAMOS];
-        const peso = s * v;
-        const rad = h * Math.PI / 180;
-        t.peso += peso;
-        t.x += Math.cos(rad) * peso;
-        t.y += Math.sin(rad) * peso;
-        t.s += s * peso;
-    };
-    if (tinte) sumar(colorHsv.leer(tinte));
-    else {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.src = url;
-        await img.decode();
-        const lienzo = document.createElement('canvas');
-        lienzo.width = lienzo.height = 64;
-        const ctx = lienzo.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, 64, 64);
-        const { data } = ctx.getImageData(0, 0, 64, 64);
-        const par = (n) => n.toString(16).padStart(2, '0');
-        for (let i = 0; i < data.length; i += 4) sumar(colorHsv.leer(`#${par(data[i])}${par(data[i + 1])}${par(data[i + 2])}`));
-    }
-    // Cada tramo cuenta con sus vecinos: un tono no se parte en dos
-    const tonos = tramos.map((_, i) => [-1, 0, 1].reduce((a, d) => {
-        const t = tramos[(i + d + TRAMOS) % TRAMOS];
-        return { peso: a.peso + t.peso, x: a.x + t.x, y: a.y + t.y, s: a.s + t.s };
-    }, { peso: 0, x: 0, y: 0, s: 0 }))
-        .map(t => ({ peso: t.peso, h: (Math.atan2(t.y, t.x) * 180 / Math.PI + 360) % 360, s: t.peso ? t.s / t.peso : 0 }))
-        .sort((a, b) => b.peso - a.peso);
-    const uno = tonos[0];
-    const lejos = (t) => Math.abs((t.h - uno.h + 540) % 360 - 180) > 40;
-    const dos = tonos.find(t => lejos(t) && t.peso > uno.peso * 0.2) || uno;
-    // Un fondo casi gris da colores casi grises
-    const fuerza = (t) => Math.min(1, t.s / 0.2);
-    return {
-        principal: colorHsv.escribir({ h: uno.h, s: Math.min(0.55, Math.max(0.3, uno.s)) * fuerza(uno), v: 0.78 }),
-        bloques: [
-            colorHsv.escribir({ h: uno.h, s: 0.08 * fuerza(uno), v: 0.97 }),
-            colorHsv.escribir({ h: dos.h, s: 0.17 * fuerza(dos), v: 0.92 })
-        ]
-    };
-}
-
-// Interruptor «a juego con el fondo». leer() da { url, tinte }; campo es el
-// del color principal. Al cambiar de fondo se vuelven a sacar los colores;
-// entre medias el color principal se puede retocar a mano.
-window.crearAJuego = function (casilla, { leer, campo, alCambiar, avisar }) {
-    let bloques = null;
-    let visto = '';     // fondo del que salen los colores actuales
-    let propio = null;  // color de antes de activarlo, y el que se puso
-    let puesto = null;
-    const clave = () => { const { url, tinte } = leer(); return `${url} ${tinte}`; };
-
-    async function calcular() {
-        const { url, tinte } = leer();
-        const pedido = visto = clave();
-        try {
-            const colores = await coloresDelFondo(url, tinte);
-            if (pedido !== visto || !casilla.checked) return;
-            bloques = colores.bloques;
-            puesto = colores.principal;
-            ponerColor(campo, puesto);
-            alCambiar();
-        } catch (e) {
-            if (pedido !== visto) return;
-            casilla.checked = !!bloques;
-            avisar('No se pudieron leer los colores de este fondo');
-        }
-    }
-
-    casilla.addEventListener('change', () => {
-        if (casilla.checked) { propio = campo.value; calcular(); return; }
-        bloques = null;
-        if (propio && campo.value === puesto) ponerColor(campo, propio);
-        alCambiar();
-    });
-
-    return {
-        valor: () => bloques,
-        cargar(guardados) {
-            bloques = Array.isArray(guardados) ? guardados : null;
-            casilla.checked = !!bloques;
-            propio = puesto = null;
-            visto = clave();
-        },
-        alCambiarFondo() { if (casilla.checked && clave() !== visto) calcular(); }
     };
 };

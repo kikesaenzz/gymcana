@@ -308,7 +308,7 @@ body::after {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), rgba(250, 210, 222, 0.9));
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #fff));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3205,7 +3205,8 @@ body::before {
     min-height: 0;
     padding: 0.7rem 0.7rem 1.1rem;
     justify-content: flex-start;
-    background: var(--glass);
+    /* Una sola lámina de cristal: el color lo pone el fondo de la boda */
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.44));
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     border: var(--glass-edge);
@@ -3235,7 +3236,6 @@ body::before {
     place-items: center;
     overflow: hidden;
     border-radius: 22px;
-    background: linear-gradient(160deg, var(--bloque-1, #fdeceb), var(--bloque-2, #e9e0f4));
 }
 .carousel-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carousel-card-emoji,
@@ -3249,10 +3249,11 @@ body::before {
 .carousel-card .status-badge { font-size: 0.75rem; padding: 0.3rem 0.65rem; backdrop-filter: none; }
 .carousel-card .status-badge.done { background: #2f7a4b; }
 .carousel-card .status-badge.active { background: var(--tint); }
-.carousel-card .status-badge.locked { padding: 0.4rem; color: #fff; background: rgba(43, 29, 42, 0.55); }
+.carousel-card .status-badge.locked { padding: 0.4rem; color: var(--ink); background: none; }
+.carousel-card .status-badge.locked svg { width: 15px; height: 15px; }
 
 .carousel-card-title { margin: 0.8rem 0 0.2rem; font-size: 1.3rem; line-height: 1.15; color: var(--ink); text-shadow: none; }
-.carousel-card-desc { min-height: 2.8em; max-width: none; font-size: 0.84rem; line-height: 1.4; color: var(--ink-soft); }
+.carousel-card-desc { min-height: 2.8em; max-width: none; font-size: 0.84rem; line-height: 1.4; color: var(--ink); }
 
 /* Flechas y puntos, bajo la tarjeta */
 .carousel-nav {
@@ -3262,8 +3263,8 @@ body::before {
     gap: 0.9rem;
     margin-bottom: auto;
 }
-.carousel-dots { padding: 0.8rem 1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.5); }
-.carousel-dot { background: rgba(29, 26, 34, 0.28); transition: width 0.4s var(--glide), background-color 0.3s; }
+.carousel-dots { padding: 0.6rem 0.9rem; border-radius: 999px; background: rgba(255, 255, 255, 0.36); }
+.carousel-dot { background: rgba(29, 26, 34, 0.35); transition: width 0.4s var(--glide), background-color 0.3s; }
 .carousel-dot.active { background: var(--ink); box-shadow: none; }
 /* Al pasar el ratón o arrastrar la barra no cambia de color ni de tamaño */
 .carousel-arrow {
@@ -3385,7 +3386,7 @@ body::before { content: none; }
 }
 .complete-view-btns .btn-secondary.active { color: #fff; background: var(--tint); border-color: transparent; }
 .btn-summary svg { color: var(--tint); }
-.btn-avatar, .profile-avatar, .person-dd-avatar { color: var(--ink); background: linear-gradient(135deg, var(--accent), var(--bloque-2, #d9d4f3)); border-color: transparent; }
+.btn-avatar, .profile-avatar, .person-dd-avatar { color: var(--ink); background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #fff)); border-color: transparent; }
 
 /* Detalle */
 .tip-tag { font-size: 0.78rem; color: var(--tint); background: color-mix(in srgb, var(--accent) 24%, #fff); border: 0; }
@@ -3611,8 +3612,10 @@ body::before { content: none; }
 }
 
 /* Mover un reto desde su tarjeta (solo en la vista previa del editor) */
-.card-move { position: absolute; left: 50%; bottom: 0.7rem; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; translate: -50% 0; font-size: 0.8rem; font-weight: 600; color: var(--ink); background: rgba(255, 255, 255, 0.92); box-shadow: 0 4px 16px rgba(45, 25, 55, 0.2); }
+.card-move { position: absolute; left: 50%; bottom: 0.7rem; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; translate: -50% 0; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+/* Sobre una foto sí necesita apoyo para leerse */
+.carousel-card.completed .card-move { background: rgba(255, 255, 255, 0.85); }
 .card-move span { padding: 0 4px; }
-.card-move button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; color: inherit; background: var(--fill); cursor: pointer; }
+.card-move button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; color: inherit; background: none; cursor: pointer; }
 .card-move button:disabled { opacity: 0.3; cursor: default; }
 .carousel-card-photo:has(.card-move) .carousel-card-number { top: 0.6rem; bottom: auto; }

@@ -2397,14 +2397,6 @@
             document.documentElement.style.setProperty('--accent-dark', `rgb(${Math.max(0,r-30)},${Math.max(0,g-30)},${Math.max(0,b-30)})`);
         }
 
-        // Bloques a juego con el fondo; sin ellos, los de siempre
-        const blocks = Array.isArray(cfg.blockColors) ? cfg.blockColors : [];
-        [0, 1].forEach(i => {
-            const name = `--bloque-${i + 1}`;
-            if (/^#[0-9a-f]{6}$/i.test(blocks[i] || '')) document.documentElement.style.setProperty(name, blocks[i]);
-            else document.documentElement.style.removeProperty(name);
-        });
-
         // Tipografía del título
         const font = cfg.fontHeading;
         if (font) {
