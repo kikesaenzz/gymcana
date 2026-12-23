@@ -1,7 +1,7 @@
 const { Redis } = require('@upstash/redis');
 const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
 
-const ALLOWED_FIELDS = ['names', 'date', 'welcomeMessage', 'accentColor', 'bgPreset', 'bgImage', 'bgColor', 'fontHeading', 'logo', 'challenges', 'qr', 'published'];
+const ALLOWED_FIELDS = ['names', 'date', 'welcomeMessage', 'accentColor', 'bgPreset', 'bgImage', 'bgColor', 'blockColors', 'fontHeading', 'logo', 'challenges', 'qr', 'published'];
 
 // Lo que pueden ver los novios: todo menos las notas internas
 function forClient(config) {

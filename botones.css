@@ -47,7 +47,7 @@
 .btn-danger { --luz: rgba(179, 38, 30, 0.3); --sombra: 0 8px 20px rgba(179, 38, 30, 0.22); }
 
 /* Dentro de listas y selectores solo se enciende la luz: ahí nada se mueve */
-.campo-boton, .lista-opcion, .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
+.campo-boton, .reto-boton, .lista-opcion, .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
     --subida: 0;
     --sombra: none;
 }

@@ -21,8 +21,10 @@
     --glass-hover: linear-gradient(150deg, #fff, rgba(255, 255, 255, 0.82));
     --glass-strong: rgba(250, 248, 251, 0.84);
     --glass-filter: blur(26px) saturate(180%);
-    --glass-edge: 1px solid rgba(255, 255, 255, 0.75);
-    --glass-lift: 0 10px 34px rgba(45, 25, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    /* Sin borde: el canto lo dan la sombra y el brillo. Un borde, aunque sea
+       transparente, deja ver una línea blanca al repetirse el degradado */
+    --glass-edge: 0 solid transparent;
+    --glass-lift: 0 10px 34px rgba(45, 25, 55, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     /* Relleno gris de sistema: campos, segmentos y botones secundarios */
     --fill: rgba(110, 100, 125, 0.13);
     --fill-hover: rgba(110, 100, 125, 0.22);
