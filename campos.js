@@ -6,7 +6,6 @@
 //   crearCampoFecha(input)   ponerFecha(input, 'AAAA-MM-DD')
 //   crearLista(select)       ponerLista(select, valor)
 //   crearCampoColor(input)   ponerColor(input, '#rrggbb')
-//     con data-fondo admite además '' (colores originales de la imagen)
 // ============================================================
 
 // ── PANEL FLOTANTE ───────────────────────────────────────────
@@ -308,7 +307,6 @@ const flotante = (function () {
         ['#a8d8b9', 'Menta'], ['#8fa98a', 'Oliva'], ['#7dbde8', 'Cielo'], ['#9bb5d9', 'Azul lavanda'],
         ['#c9a7e8', 'Lila'], ['#b5475f', 'Burdeos'], ['#7d5a86', 'Ciruela'], ['#b9b4bd', 'Gris perla']
     ];
-    const ARCOIRIS = 'conic-gradient(#f2a4ba, #e8c07d, #a8d8b9, #7dbde8, #c9a7e8, #f2a4ba)';
     const VALIDO = /^#[0-9a-f]{6}$/i;
     const limitar = (n, max) => Math.max(0, Math.min(max, n));
 
@@ -331,14 +329,14 @@ const flotante = (function () {
     }
 
     window.ponerColor = function (input, valor) {
-        const hex = VALIDO.test(valor || '') ? valor.toLowerCase() : 'fondo' in input.dataset ? '' : '#f2a4ba';
+        const hex = VALIDO.test(valor || '') ? valor.toLowerCase() : '#f2a4ba';
         input.value = hex;
         const conocido = COLORES.find(([c]) => c === hex);
         const boton = input.botonColor;
-        boton.querySelector('i').style.background = hex || ARCOIRIS;
-        boton.querySelector('span').textContent = !hex ? 'Colores originales' : conocido ? conocido[1] : 'Color a medida';
+        boton.querySelector('i').style.background = hex;
+        boton.querySelector('span').textContent = conocido ? conocido[1] : 'Color a medida';
         boton.querySelector('small').textContent = hex;
-        input.muestras.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === (hex || 'original'))));
+        input.muestras.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === hex)));
     };
 
     window.crearCampoColor = function (input) {
@@ -349,9 +347,7 @@ const flotante = (function () {
 
         const muestras = document.createElement('div');
         muestras.className = 'muestras';
-        const especiales = 'fondo' in input.dataset
-            ? '<button type="button" class="muestra-original" data-color="original">Original</button>' : '';
-        muestras.innerHTML = especiales + COLORES.map(([c, n]) => `<button type="button" data-color="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('');
+        muestras.innerHTML = COLORES.map(([c, n]) => `<button type="button" data-color="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('');
 
         const elegir = (hex) => {
             window.ponerColor(input, hex);

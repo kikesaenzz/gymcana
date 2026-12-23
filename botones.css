@@ -46,6 +46,9 @@
 .fecha-titulo button[aria-expanded=true], .fecha-rejilla button.elegido, .muestras button { --luz: rgba(255, 255, 255, 0.34); }
 .btn-danger { --luz: rgba(179, 38, 30, 0.3); --sombra: 0 8px 20px rgba(179, 38, 30, 0.22); }
 
+/* Cada muestra de color proyecta el suyo, no el que está elegido */
+.muestras button { --sombra: 0 8px 20px color-mix(in srgb, var(--c) 55%, transparent); }
+
 /* Dentro de listas y selectores solo se enciende la luz: ahí nada se mueve */
 .campo-boton, .reto-boton, .lista-opcion, .fecha-flecha, .fecha-pie button, .fecha-rejilla button, .panel-tab, .preview-device-btn, .person-dd-item {
     --subida: 0;
