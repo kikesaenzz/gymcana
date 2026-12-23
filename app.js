@@ -2418,8 +2418,7 @@
         const bgEl = document.getElementById('app-bg');
         if (bgEl) {
             const image = cfg.bgImage || `/${/^fondo\d+$/.test(cfg.bgPreset) ? cfg.bgPreset : 'fondo2'}.jpg`;
-            const chosen = cfg.bgColor === 'principal' ? cfg.accentColor : cfg.bgColor;
-            const tint = /^#[0-9a-f]{6}$/i.test(chosen || '') ? chosen : '';
+            const tint = /^#[0-9a-f]{6}$/i.test(cfg.bgColor || '') ? cfg.bgColor : '';
             bgEl.style.setProperty('--fondo', `url("${new URL(image, location.origin).href}")`);
             bgEl.style.setProperty('--tinte', tint || 'transparent');
             bgEl.classList.toggle('tenido', !!tint);

@@ -155,10 +155,10 @@ textarea { resize: vertical; min-height: 64px; }
 #screen-editor { display: none; position: fixed; inset: 0; z-index: 50; gap: 12px; padding: 12px; }
 .editor-left, .editor-right, .editor-right-preview { overflow: hidden; border: var(--glass-edge); border-radius: var(--r-lg); box-shadow: var(--glass-lift); }
 .editor-left { flex: 0 0 430px; display: flex; flex-direction: column; background: var(--glass-strong); backdrop-filter: var(--glass-filter); -webkit-backdrop-filter: var(--glass-filter); }
-.editor-right, .editor-right-preview { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.35); }
+.editor-right, .editor-right-preview { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; border: 0; background: rgba(255, 255, 255, 0.35); }
 .editor-right iframe, .editor-right-preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; max-height: 100%; border: 0; }
 /* Vista previa en tamaño de móvil */
-.en-movil iframe { inset: 50% auto auto 50%; width: 390px; height: min(844px, calc(100% - 90px)); translate: -50% calc(-50% - 22px); border-radius: 32px; box-shadow: 0 0 0 8px #fff, 0 20px 60px rgba(35, 20, 45, 0.3); }
+.en-movil iframe { inset: 50% auto auto 50%; width: 390px; height: min(844px, calc(100% - 90px)); translate: -50% calc(-50% - 22px); border-radius: 32px; box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.35), 0 20px 60px rgba(35, 20, 45, 0.3); }
 .editor-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; }
 .editor-header h1, .editor-header h2 { flex: 1; min-width: 0; font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor-header h1 { padding-left: 8px; font-size: 1.35rem; }
@@ -208,21 +208,31 @@ textarea { resize: vertical; min-height: 64px; }
 
 /* Retos */
 .ayuda { margin-bottom: 12px; font-size: 0.85rem; color: var(--ink-soft); }
-.reto { display: flex; gap: 10px; padding: 12px 12px 12px 8px; margin-bottom: 10px; border: 1px solid var(--hairline); border-radius: 20px; background: rgba(255, 255, 255, 0.55); }
-.reto.destino { border-color: var(--tint); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 30%, transparent); }
+/* Una sola superficie por reto: los campos no llevan caja propia hasta que
+   se pasa por encima o se escribe en ellos */
+.reto { padding: 6px 8px 8px; margin-bottom: 12px; scroll-margin: 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.6); }
+.reto.destino { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 45%, transparent); }
 .reto.arrastrando { opacity: 0.35; }
-.reto-orden { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.reto-numero { display: grid; place-items: center; width: 36px; height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--tint); cursor: grab; user-select: none; }
-.reto-numero:active { cursor: grabbing; }
-.reto-boton { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border: 0; border-radius: 50%; color: var(--ink); background: var(--fill); cursor: pointer; }
-.reto-boton:disabled { opacity: 0.35; cursor: default; }
-.reto-boton:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.reto label { margin: 0; }
+.reto :is(input, textarea) { padding: 7px 8px; background: none; }
+.reto :is(input, textarea):hover { background: rgba(110, 100, 125, 0.07); }
+.reto :is(input, textarea):focus { background: #fff; }
+.reto textarea { display: block; min-height: 0; line-height: 1.4; resize: vertical; }
+@supports (field-sizing: content) { .reto textarea { field-sizing: content; min-height: calc(1lh + 16px); resize: none; } }
+.reto-orden { display: flex; align-items: center; margin-bottom: 4px; border-bottom: 1px solid var(--hairline); padding-bottom: 4px; }
+.reto-orden label { flex: 1; display: flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; }
+.reto-asa { display: grid; place-items: center; width: 30px; height: 36px; color: var(--ink-soft); cursor: grab; }
+.reto-asa:active { cursor: grabbing; }
+.reto .reto-posicion { width: 44px; padding: 4px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; color: var(--tint); background: var(--fill); }
+.reto-boton { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; color: var(--ink); background: none; cursor: pointer; }
+.reto-boton:disabled { opacity: 0.3; cursor: default; }
+.reto-boton:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
 .reto-quitar { color: var(--danger); }
-.reto-datos { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.reto-datos label { margin: 0; }
-.reto-datos label textarea { display: block; margin-top: 5px; font-weight: 400; color: var(--ink); }
-.reto-cabecera { display: flex; align-items: center; gap: 7px; }
-.reto-cabecera .reto-emoji { flex-shrink: 0; width: 46px; padding: 5px; font-size: 1.2rem; text-align: center; }
+.reto-cabecera { display: flex; align-items: center; }
+.reto-cabecera .reto-emoji { flex-shrink: 0; width: 42px; padding: 4px; font-size: 1.25rem; text-align: center; }
+.reto-cabecera .reto-titulo { font-size: 1.02rem; font-weight: 600; }
+.reto .reto-consejos { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--hairline); text-indent: 9px; }
+.reto-consejos textarea { text-indent: 0; font-size: 0.9rem; font-weight: 400; color: var(--ink); }
 .add-challenge-btn { width: 100%; }
 
 /* Diseño: color, tipografía y fondo */
@@ -335,12 +345,11 @@ input[type=file]:hover::file-selector-button { background: color-mix(in srgb, va
 /* Color */
 .muestras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
 .muestras button { height: 40px; border: 0; border-radius: 14px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(45, 25, 55, 0.12); cursor: pointer; }
-.muestras :is(.muestra-original, .muestra-principal) { grid-column: span 3; font: 600 0.84rem var(--font-ui); color: var(--ink); background: linear-gradient(90deg, #f9d3dd, #f7e4c0, #d3ecdc, #cfe5f6, #e6d6f5); }
-.muestras .muestra-principal { background: color-mix(in srgb, var(--accent) 60%, #fff); }
+.muestras .muestra-original { grid-column: 1 / -1; font: 600 0.84rem var(--font-ui); color: var(--ink); background: linear-gradient(90deg, #f9d3dd, #f7e4c0, #d3ecdc, #cfe5f6, #e6d6f5); }
 .muestras button[aria-pressed=true] { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 .muestras button:focus-visible { outline: 2.5px solid var(--tint); outline-offset: 2px; }
 .campo-color { justify-content: flex-start; }
-.campo-color i { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 5px 1px rgba(45, 25, 55, 0.3); }
+.campo-color i { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(45, 25, 55, 0.12); }
 .campo-color small { margin-left: auto; font-size: 0.82rem; color: var(--ink-soft); }
 .color-area { position: relative; height: 170px; border-radius: 16px; background: linear-gradient(transparent, #000), linear-gradient(90deg, #fff, var(--tono)); cursor: crosshair; touch-action: none; }
 .color-area:focus-visible, .color-tono:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }

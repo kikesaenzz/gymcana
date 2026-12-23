@@ -84,7 +84,7 @@
 
     <!-- RETOS -->
     <div class="tab-pane" id="tab-challenges">
-      <p class="ayuda">Cambiad el orden con las flechas o arrastrando el número. También podéis mover las tarjetas en la vista previa.</p>
+      <p class="ayuda">Escribid la posición de cada reto, usad las flechas o arrastradlo por los puntos. También podéis mover las tarjetas en la vista previa.</p>
       <div id="challenges-editor"></div>
       <button class="btn btn-secondary add-challenge-btn" onclick="editorRetos.anadir()">+ Añadir reto</button>
     </div>
@@ -139,7 +139,7 @@ const editorQR = crearEditorQR({
         fecha: document.getElementById('e-date').value,
         fuente: document.getElementById('e-font').value,
         fondo: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`,
-        tinte: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value)
+        tinte: colorDeFondo(document.getElementById('e-bgcolor').value)
     })
 });
 
@@ -290,18 +290,14 @@ const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, ima
     syncPreview();
 });
 
-// El color principal se ve al momento en el editor y en la app. Si aún no se
-// ha elegido color para el fondo, el fondo lo acompaña.
+// El color principal viste botones y detalles; el fondo tiene su propio color
 function cambiarColor() {
-    const fondo = document.getElementById('e-bgcolor');
-    if (!fondo.value) ponerColor(fondo, 'principal');
     vestirEditor(document.getElementById('e-accent').value);
-    mostrarFondo();
     syncPreview();
 }
 
 function mostrarFondo() {
-    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value, document.getElementById('e-accent').value) });
+    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value) });
 }
 
 async function handleBgUpload(input) {
