@@ -17,8 +17,7 @@ body::before {
     position: fixed;
     inset: -40px;
     z-index: -1;
-    background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)), linear-gradient(var(--tinte, transparent), var(--tinte, transparent)), var(--fondo, url('/fondo2.jpg')) center / cover;
-    background-blend-mode: normal, color, normal;
+    background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)), var(--fondo, url('/fondo2.jpg')) center / cover;
     filter: blur(24px) saturate(1.2);
 }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
@@ -345,7 +344,6 @@ input[type=file]:hover::file-selector-button { background: color-mix(in srgb, va
 /* Color */
 .muestras { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
 .muestras button { height: 40px; border: 0; border-radius: 14px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(45, 25, 55, 0.12); cursor: pointer; }
-.muestras .muestra-original { grid-column: 1 / -1; font: 600 0.84rem var(--font-ui); color: var(--ink); background: linear-gradient(90deg, #f9d3dd, #f7e4c0, #d3ecdc, #cfe5f6, #e6d6f5); }
 .muestras button[aria-pressed=true] { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 .muestras button:focus-visible { outline: 2.5px solid var(--tint); outline-offset: 2px; }
 .campo-color { justify-content: flex-start; }

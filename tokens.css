@@ -50,10 +50,3 @@
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-
-/* Fondo teñido: conserva luces y sombras de la imagen y toma el tono del
-   color elegido. Lo usan la app (#app-bg) y las miniaturas del editor. */
-#app-bg.tenido, .tenido .fondo-muestra {
-    background-image: linear-gradient(var(--tinte), var(--tinte)), var(--fondo);
-    background-blend-mode: color, normal;
-}

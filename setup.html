@@ -54,7 +54,7 @@
     <!-- DISEÑO -->
     <div class="tab-pane" id="tab-design">
       <div class="field">
-        <label>Color principal</label>
+        <label>Color de los botones y detalles</label>
         <input id="e-accent" oninput="cambiarColor()">
       </div>
       <div class="field">
@@ -75,10 +75,6 @@
           <input type="file" id="e-bg-upload" accept="image/*" onchange="handleBgUpload(this)">
           <p class="bg-upload-hint">Recomendado: foto horizontal, mínimo 1200×800 px</p>
         </div>
-      </div>
-      <div class="field">
-        <label>Color del fondo</label>
-        <input id="e-bgcolor" data-fondo oninput="mostrarFondo();syncPreview()">
       </div>
     </div>
 
@@ -114,7 +110,6 @@
 <script>
 crearCampoFecha(document.getElementById('e-date'));
 crearCampoColor(document.getElementById('e-accent'));
-crearCampoColor(document.getElementById('e-bgcolor'));
 crearLista(document.getElementById('e-font'));
 const params = new URLSearchParams(location.search);
 const EVENT_ID = params.get('event') || '';
@@ -138,8 +133,7 @@ const editorQR = crearEditorQR({
         nombres: document.getElementById('e-names').value.trim(),
         fecha: document.getElementById('e-date').value,
         fuente: document.getElementById('e-font').value,
-        fondo: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`,
-        tinte: colorDeFondo(document.getElementById('e-bgcolor').value)
+        fondo: bgImageUrl || `/${currentBg || 'fondo2'}.jpg`
     })
 });
 
@@ -158,7 +152,6 @@ const vistaPrevia = crearVistaPrevia(document.getElementById('preview-iframe'), 
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
-        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
     }),
@@ -238,7 +231,6 @@ function initEditor(c) {
     ponerColor(document.getElementById('e-accent'), c.accentColor);
     ponerLista(document.getElementById('e-font'), c.fontHeading || 'Bodoni Moda');
 
-    ponerColor(document.getElementById('e-bgcolor'), c.bgColor);
     fondos.olvidarFoto();
     vestirEditor(document.getElementById('e-accent').value);
     mostrarFondo();
@@ -263,7 +255,6 @@ async function saveAll() {
         accentColor: document.getElementById('e-accent').value,
         fontHeading: document.getElementById('e-font').value,
         bgPreset: currentBg,
-        bgColor: document.getElementById('e-bgcolor').value,
         bgImage: bgImageUrl,
         challenges: currentChallenges,
         qr: editorQR.valor(),
@@ -290,14 +281,14 @@ const fondos = crearFondos(document.getElementById('bg-presets'), ({ preset, ima
     syncPreview();
 });
 
-// El color principal viste botones y detalles; el fondo tiene su propio color
+// El color viste solo botones y detalles: el fondo siempre se ve original
 function cambiarColor() {
     vestirEditor(document.getElementById('e-accent').value);
     syncPreview();
 }
 
 function mostrarFondo() {
-    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl, color: colorDeFondo(document.getElementById('e-bgcolor').value) });
+    fondos.mostrar({ preset: currentBg, imagen: bgImageUrl });
 }
 
 async function handleBgUpload(input) {

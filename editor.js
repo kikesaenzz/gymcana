@@ -236,19 +236,14 @@ window.crearEditorRetos = function (contenedor, { alCambiar, avisar }) {
     };
 };
 
-// Cada fondo es /<id>.jpg. mostrar() recibe lo guardado en la boda; las
-// miniaturas se tiñen igual que se verá en la app (clase .tenido).
 // Viste el editor con los colores de la boda; sin color, los de siempre
 window.vestirEditor = function (color) {
     const raiz = document.documentElement.style;
     if (color) { raiz.setProperty('--accent', color); return; }
-    ['--accent', '--tinte', '--fondo'].forEach(p => raiz.removeProperty(p));
+    ['--accent', '--fondo'].forEach(p => raiz.removeProperty(p));
 };
 
-// Solo un color concreto tiñe el fondo; 'original' o vacío, sin teñir. Las
-// bodas guardadas con el antiguo 'principal' también quedan sin teñir.
-window.colorDeFondo = (valor) => /^#/.test(valor) ? valor : '';
-
+// Cada fondo es /<id>.jpg. mostrar() recibe lo guardado en la boda.
 window.crearFondos = function (contenedor, alElegir) {
     const FONDOS = [
         ['fondo2', 'Acuarela floral'], ['fondo12', 'Pétalos'], ['fondo5', 'Seda'], ['fondo11', 'Eucalipto'],
@@ -269,15 +264,13 @@ window.crearFondos = function (contenedor, alElegir) {
     });
 
     return {
-        mostrar({ preset, imagen, color }) {
+        mostrar({ preset, imagen }) {
             if (imagen) { foto = imagen; imagenDe(fichas[0], imagen); }
             fichas[0].hidden = !foto;
             const elegido = imagen ? 'foto' : preset || 'fondo2';
             fichas.forEach(el => el.setAttribute('aria-pressed', String(el.dataset.fondo === elegido)));
-            contenedor.classList.toggle('tenido', !!color);
-            // En la raíz: también se tiñe el fondo del propio editor
+            // En la raíz: es también el fondo del propio editor
             const raiz = document.documentElement.style;
-            raiz.setProperty('--tinte', color || 'transparent');
             raiz.setProperty('--fondo', `url("${new URL(imagen || `/${elegido}.jpg`, location.origin).href}")`);
         },
         olvidarFoto() { foto = null; }

@@ -3,7 +3,7 @@
 //   const qr = crearEditorQR({ panel, vista, leer, avisar })
 //   qr.cargar(guardado)   qr.valor()   qr.ver(true|false)
 // leer() da la boda tal como está en el formulario: { enlace, slug,
-// nombres, fecha, fuente, fondo, tinte }. El código en sí lo calcula
+// nombres, fecha, fuente, fondo }. El código en sí lo calcula
 // qrcode.js; aquí se dibuja con los colores y la letra de la boda.
 // ============================================================
 (function () {
@@ -178,12 +178,6 @@
             const k = Math.max(W / fondo.naturalWidth, H / fondo.naturalHeight);
             const w = fondo.naturalWidth * k, h = fondo.naturalHeight * k;
             ctx.drawImage(fondo, (W - w) / 2, (H - h) / 2, w, h);
-            if (boda.tinte) {
-                ctx.globalCompositeOperation = 'color';
-                ctx.fillStyle = boda.tinte;
-                ctx.fillRect(0, 0, W, H);
-                ctx.globalCompositeOperation = 'source-over';
-            }
         }
         const M = 88;
         ctx.save();
